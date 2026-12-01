@@ -1,1 +1,2 @@
-export function initCountdown(three: typeof import("three")): void;
+export function isLite(): boolean;
+export function initCountdown(three: typeof import("./three-lite") | null): void;

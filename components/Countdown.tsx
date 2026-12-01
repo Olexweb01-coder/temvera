@@ -2,12 +2,14 @@
 
 import { useEffect } from "react";
 
-/* Loads three.js (bundled with the site, no outside CDN) and starts the launch page. */
+/* Starts the launch page. The 3D engine (bundled, no outside CDN) is only downloaded
+   on devices and connections that can handle it; weak ones get the light version. */
 export default function Countdown() {
   useEffect(() => {
     let cancelled = false;
-    Promise.all([import("three"), import("@/lib/countdown.js")]).then(([THREE, mod]) => {
-      if (!cancelled) mod.initCountdown(THREE);
+    import("@/lib/countdown.js").then(async (mod) => {
+      const three = mod.isLite() ? null : await import("@/lib/three-lite").catch(() => null);
+      if (!cancelled) mod.initCountdown(three);
     });
     return () => {
       cancelled = true;

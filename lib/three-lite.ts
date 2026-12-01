@@ -1,0 +1,22 @@
+/* Only the parts of three.js the launch page uses, so the download stays small. */
+export {
+  WebGLRenderer,
+  Scene,
+  PerspectiveCamera,
+  OrthographicCamera,
+  CanvasTexture,
+  EquirectangularReflectionMapping,
+  SRGBColorSpace,
+  ACESFilmicToneMapping,
+  PMREMGenerator,
+  DirectionalLight,
+  Vector2,
+  Shape,
+  Path,
+  ExtrudeGeometry,
+  MeshPhysicalMaterial,
+  Mesh,
+  Group,
+  ShaderMaterial,
+  PlaneGeometry,
+} from "three";

@@ -13,7 +13,6 @@ export const countdownMarkup = `<svg width="0" height="0" style="position:absolu
       <linearGradient id="stone" x1="0" x2="1"><stop offset="0" stop-color="#cfcbc4"/><stop offset=".4" stop-color="#f6f4f0"/><stop offset="1" stop-color="#bdb8b0"/></linearGradient>
       <radialGradient id="glow"><stop offset="0" stop-color="#fff6dc" stop-opacity=".9"/><stop offset="1" stop-color="#fff6dc" stop-opacity="0"/></radialGradient>
       <pattern id="rib" width="6" height="10" patternUnits="userSpaceOnUse"><path d="M3 0v10" stroke="#5d5247" stroke-width="1.4"/></pattern>
-      <symbol id="o-logo" viewBox="0 0 400 400"><image href="/assets/icon.webp" x="85" y="118" width="230" height="244"/></symbol>
       <symbol id="o-frag" viewBox="0 0 400 400"><rect x="130" y="170" width="140" height="190" rx="20" fill="url(#glass)" stroke="#bdb6ab"/><rect x="142" y="222" width="116" height="126" rx="12" fill="url(#gold)" opacity=".85"/><rect x="183" y="146" width="34" height="28" fill="#c9c3b9"/><rect x="164" y="88" width="72" height="62" rx="6" fill="url(#gold)"/><rect x="150" y="184" width="9" height="160" rx="4.5" fill="#fff" opacity=".6"/><text x="200" y="300" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="17" letter-spacing="4" fill="#4a3a1a">TEMVÉRA</text></symbol>
       <symbol id="o-wear" viewBox="0 0 400 400"><path d="M150 110L200 132L250 110L300 128L345 250L313 263L285 192L285 360L115 360L115 192L87 263L55 250L100 128Z" fill="url(#knit)"/><path d="M150 110L200 232L250 110" fill="none" stroke="#5d5247" stroke-width="3"/><path d="M200 232V340" stroke="#5d5247" stroke-width="2"/><rect x="115" y="338" width="170" height="22" fill="url(#rib)" opacity=".6"/><g fill="url(#gold)"><circle cx="210" cy="256" r="5"/><circle cx="210" cy="284" r="5"/><circle cx="210" cy="312" r="5"/></g></symbol>
       <symbol id="o-jewel" viewBox="0 0 400 400"><circle cx="200" cy="290" r="64" fill="none" stroke="url(#gold)" stroke-width="16"/><path d="M168 216H232L250 196L200 150L150 196Z" fill="url(#glass)" stroke="#a9a196"/><path d="M150 196H250M175 196L200 150L225 196M175 196L200 216L225 196" fill="none" stroke="#a9a196"/><path d="M172 214h56l-6 12h-44z" fill="url(#gold)"/></symbol>
@@ -32,7 +31,7 @@ export const countdownMarkup = `<svg width="0" height="0" style="position:absolu
   <div class="glare" aria-hidden="true"></div>
   <div class="stage3d" id="stage3d" aria-hidden="true">
    <div class="shadow" id="shadow"></div>
-   <img class="flat" src="/assets/icon.webp" alt="" width="555" height="588">
+   <img class="flat" src="/assets/icon.webp" alt="" width="555" height="588" loading="lazy" decoding="async">
   </div>
   <div class="info">
    <h1 id="cd-title" style="margin:0"><span class="wordw rv" style="--dl:3.1s;display:block"><img src="/assets/wordmark.webp" alt="TEMVÉRA" width="767" height="127"><span class="s2"></span></span></h1>
