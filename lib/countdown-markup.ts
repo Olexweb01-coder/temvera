@@ -29,6 +29,7 @@ export const countdownMarkup = `<svg width="0" height="0" style="position:absolu
   <div class="bloom" aria-hidden="true"></div>
   <div class="frame" aria-hidden="true"></div>
   <div class="glare" aria-hidden="true"></div>
+  <p class="soon rv" style="--dl:2.7s"><img class="mini" src="/assets/icon-mini.webp" alt="" width="45" height="48"><span class="foil">Launching soon</span></p>
   <div class="stage3d" id="stage3d" aria-hidden="true">
    <div class="shadow" id="shadow"></div>
    <img class="flat" src="/assets/icon.webp" alt="" width="555" height="588" loading="lazy" decoding="async">

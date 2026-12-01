@@ -17,7 +17,7 @@ h1,h2,h3,.serif{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;l
 #silk,#dust{position:absolute;inset:0;width:100%;height:100%;display:block}
 #silk{z-index:0;background:#8a6a35 url(/assets/silk.jpg) center/cover no-repeat}
 #dust{z-index:3;pointer-events:none}
-.cd{position:absolute;z-index:2;inset:clamp(10px,3.2vmin,56px);display:grid;grid-template-rows:minmax(0,1fr) auto auto;justify-items:center;text-align:center;gap:clamp(8px,1.8vh,22px);padding:clamp(14px,3vh,40px) clamp(14px,3vw,48px);border-radius:clamp(18px,2.4vmin,30px);overflow:hidden;overflow:clip;
+.cd{position:absolute;z-index:2;inset:clamp(10px,3.2vmin,56px);display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;justify-items:center;text-align:center;gap:clamp(8px,1.8vh,22px);padding:clamp(14px,3vh,40px) clamp(14px,3vw,48px);border-radius:clamp(18px,2.4vmin,30px);overflow:hidden;overflow:clip;
  background:linear-gradient(150deg,rgba(248,247,244,.55),rgba(232,230,226,.38));backdrop-filter:blur(6px) saturate(1.05);-webkit-backdrop-filter:blur(6px) saturate(1.05);
  border:1px solid rgba(255,255,255,.6);box-shadow:0 40px 90px -30px rgba(40,26,6,.55),0 10px 30px -10px rgba(40,26,6,.35),inset 0 1px 0 rgba(255,255,255,.8);will-change:transform}
 .frame{position:absolute;inset:clamp(8px,1.4vmin,16px);border:1px solid rgba(160,120,50,.55);border-radius:clamp(12px,1.8vmin,22px);pointer-events:none}
@@ -55,6 +55,12 @@ html.still .unit::before{transform:none}
 .cd-foot{position:relative;display:flex;flex-wrap:wrap;gap:4px 22px;justify-content:center;font-size:13px;color:#4a433a}
 .cd-foot a,.cd-foot button{color:inherit;text-decoration:none;border:0;border-bottom:1px solid rgba(160,120,50,.6);background:none;font:inherit;padding:0;cursor:pointer;min-height:26px}
 
+/* launching soon badge */
+.soon{position:relative;display:inline-flex;align-items:center;gap:9px;margin:0;padding:8px 18px 8px 13px;border-radius:999px;background:rgba(31,28,24,.88);color:#f1dc9c;font:500 14px/1 Jost,system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 6px 18px -6px rgba(40,26,6,.5),inset 0 0 0 1px rgba(241,220,156,.35)}
+.mini{width:auto;height:17px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+.foil{background:linear-gradient(100deg,#d9b25e 0%,#f6e3a8 40%,#fffaf0 50%,#f6e3a8 60%,#d9b25e 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:foil 6s ease-in-out 4.5s infinite}
+@keyframes foil{0%,55%{background-position:100% 0}100%{background-position:0 0}}
+@media(max-height:600px){.soon{padding:6px 14px 6px 12px;font-size:13px}}
 /* intro: the doors */
 .doors{position:fixed;inset:0;z-index:50;pointer-events:none}
 .door{position:absolute;left:0;right:0;height:50.5%;background:#1c1a18}
@@ -82,7 +88,7 @@ html.quick .doors,html.still .doors{display:none}
 html.still .rv{opacity:1;animation:none}
 @media(max-height:720px){.cd-foot span{display:none}.cd .btn{min-height:44px;padding:0 18px;font-size:14px}}
 @media(max-width:420px){.cd-acts .btn{width:100%}}
-@media(prefers-reduced-motion:reduce){.bloom,.rays,.wordw .s2,.glare{animation:none}.col{transition:none}}
+@media(prefers-reduced-motion:reduce){.bloom,.rays,.wordw .s2,.glare,.foil{animation:none}.col{transition:none}}
 
 .float{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 .fl{position:absolute;width:var(--w);aspect-ratio:1;animation:drift var(--d) ease-in-out var(--o) infinite alternate}
