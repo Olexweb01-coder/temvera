@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en-NG">
+<head>
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Our Story | TEMVÉRA, a store for the things you keep</title>
+<meta name="description" content="TEMVÉRA is a Nigerian lifestyle store built on one promise: fewer things, chosen well, that stay with you. Read how we choose every piece.">
+<!--PREVIEW--><meta name="robots" content="noindex, nofollow"><!--/PREVIEW-->
+<link rel="canonical" href="https://temvera.shop/story.html">
+<meta property="og:title" content="Our Story | TEMVÉRA, a store for the things you keep"><meta property="og:description" content="TEMVÉRA is a Nigerian lifestyle store built on one promise: fewer things, chosen well, that stay with you. Read how we choose every piece."><meta property="og:type" content="website"><meta property="og:site_name" content="TEMVÉRA">
+<meta name="theme-color" content="#E7E4DF">
+<link rel="icon" href="img/fav-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="img/apple-touch.png">
+<link rel="manifest" href="site.webmanifest">
+
+<meta name="claude:search" content="TEMVÉRA Our Story page: full-screen boutique opening, four chapters told beside a sticky picture frame that wipes between photos, three test cards that flip over, a scrolling band of rooms and a closing invitation.">
+<script>try{if(sessionStorage.getItem('tv_nav')){document.documentElement.classList.add('arrive');sessionStorage.removeItem('tv_nav')}}catch(e){}</script>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="site.css">
+<style>
+
+.st-hero{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;color:#F5F3EF;display:flex;align-items:flex-end}
+.st-hero .bg{position:absolute;inset:-6% 0 0;background:url(img/boutique.jpg) center 35%/cover;transform:scale(1.18);transition:transform 2.4s var(--ease);will-change:transform}
+.st-hero.in .bg{transform:scale(1)}
+.st-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,18,16,.25),rgba(20,18,16,.15) 40%,rgba(20,18,16,.78))}
+.st-hero .wrap{position:relative;z-index:1;padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+.st-hero h1{margin:0;font:600 clamp(48px,8.6vw,124px)/.96 var(--serif);font-variation-settings:'opsz' 40;letter-spacing:-.03em;max-width:12ch}
+.st-hero .lede{color:#EDE8E0}
+.cue{position:absolute;right:clamp(20px,3vw,40px);bottom:calc(30px + env(safe-area-inset-bottom));z-index:1;width:2px;height:64px;background:rgba(245,243,239,.25);overflow:hidden}
+.cue::after{content:"";position:absolute;left:0;right:0;top:0;height:40%;background:#F5F3EF;animation:cue 1.8s var(--ease) infinite}
+@keyframes cue{from{transform:translateY(-100%)}to{transform:translateY(260%)}}
+.st-ch{padding:clamp(60px,9vw,120px) 0}
+.st-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,6vw,90px)}
+.st-media{position:sticky;top:calc(var(--top) + 6vh);height:76vh;height:76svh;align-self:start;transition:top .4s var(--ease)}
+.frame{position:relative;height:100%;overflow:hidden;background:#cfc8bd}
+.fr{position:absolute;inset:0;clip-path:circle(0% at 50% 60%);transition:clip-path 1.2s var(--ease)}
+.fr img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.12);transition:transform 1.8s var(--ease)}
+.fr.on{clip-path:circle(80% at 50% 60%)}.fr.on img{transform:none}
+.fr.was{clip-path:circle(80% at 50% 60%)}
+.dots{position:absolute;left:16px;bottom:16px;display:flex;gap:6px;z-index:2}
+.dots i{width:22px;height:3px;background:rgba(245,243,239,.45);transition:background .4s,width .4s}
+.dots i.on{background:#F5F3EF;width:40px}
+.chap{min-height:88vh;display:flex;flex-direction:column;justify-content:center;opacity:.25;transition:opacity .7s}
+.chap.on{opacity:1}
+.chap .k{font-size:15px;font-weight:600;color:var(--gold2);margin-bottom:12px}
+.chap p{margin:18px 0 0;max-width:34ch;font:500 clamp(20px,1.9vw,26px)/1.45 var(--serif);font-variation-settings:'opsz' 12;color:var(--body)}
+@media (max-width:820px){
+  .st-grid{grid-template-columns:1fr;gap:0}
+  .st-media{top:calc(var(--top) + 8px);height:42svh;z-index:2}
+  .chap{min-height:auto;padding:36px 0 30vh}
+  .chap:first-child{padding-top:30px}
+}
+.tests{background:var(--ink);color:#F5F3EF;padding:clamp(80px,11vw,150px) 0}
+.tests .lede{color:#CFC8BC}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,2vw,26px);margin-top:44px;perspective:1600px}
+.test{position:relative;height:clamp(300px,34vw,400px);border:0;padding:0;background:none;color:inherit;text-align:left;transform-style:preserve-3d;transition:transform .9s var(--ease)}
+.test.flip{transform:rotateY(180deg)}
+.test .f,.test .b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:28px;display:flex;flex-direction:column;justify-content:space-between}
+.test .f{background:#211c17;border:1px solid rgba(226,194,127,.28)}
+.test .f img{width:46px;opacity:.9}
+.test .f h3{margin:0;font:600 clamp(32px,3.4vw,46px)/1.02 var(--serif);font-variation-settings:'opsz' 20}
+.test .f small{font-size:14px;color:#B9B1A5;font-weight:500}
+.test .b{background:#E2C27F;color:var(--ink);transform:rotateY(180deg);justify-content:center}
+.test .b p{margin:0;font:500 clamp(19px,1.7vw,23px)/1.45 var(--serif)}
+@media (max-width:820px){.tgrid{grid-template-columns:1fr}.test{height:250px}}
+.band{overflow:hidden;padding:40px 0;border-bottom:1px solid rgba(20,18,16,.1)}
+.band-in{display:flex;gap:40px;width:max-content;will-change:transform}
+.band span{display:flex;align-items:center;gap:40px;font:600 clamp(44px,7vw,96px)/1 var(--serif);font-variation-settings:'opsz' 40;letter-spacing:-.02em;white-space:nowrap}
+.band img{width:clamp(30px,4vw,52px);height:auto}
+.come{padding:clamp(90px,13vw,170px) 0;text-align:center}
+.come .lede{margin-left:auto;margin-right:auto}
+.come .acts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+
+</style>
+</head>
+<body data-page="story">
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar solid" id="bar">
+  <div class="l"><button id="mOpen" aria-controls="menu" aria-expanded="false">Menu</button><a class="wide" href="shop.html">Shop</a><a class="wide" href="journal.html">The Journal</a></div>
+  <a href="index.html" aria-label="TEMVÉRA home"><img class="w" src="img/wordmark.webp" alt="TEMVÉRA" width="767" height="127"></a>
+  <div class="r"><a class="wide" href="shop.html#search">Search</a><button id="bagN" aria-controls="drawer">Bag (0)</button></div>
+</header>
+<main id="main">
+  <section class="st-hero" id="sh">
+    <div class="bg" id="shbg" role="img" aria-label="Inside a calm boutique with clothes on a rail"></div>
+    <div class="wrap">
+      <h1 class="split">A store for the things you keep.</h1>
+      <p class="lede rise">TEMVÉRA is built on one promise: fewer things, chosen well, that stay with you.</p>
+    </div>
+    <span class="cue" aria-hidden="true"></span>
+  </section>
+  <section class="st-ch" aria-label="Our story">
+    <div class="wrap st-grid">
+      <div class="st-media"><div class="frame"><div class="fr on" data-i="0"><img src="img/fabric-s.jpg" alt="" loading="eager"></div><div class="fr" data-i="1"><img src="img/necklace-s.jpg" alt="" loading="lazy"></div><div class="fr" data-i="2"><img src="img/collar-s.jpg" alt="" loading="lazy"></div><div class="fr" data-i="3"><img src="img/lagosnight.jpg" alt="" loading="lazy"></div><div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div></div>
+      <div class="st-text"><article class="chap on" data-i="0"><h2 class="h2 split">The idea.</h2><p>Too much of what we buy is made for one season, then forgotten in a drawer. We wanted one place where the scent, the bag and the earrings are still with you next year, and the year after that.</p></article><article class="chap" data-i="1"><h2 class="h2 split">How we choose.</h2><p>Nothing reaches the shelf because it is trending. Every piece has to pass three tests first. You will find them a little further down.</p></article><article class="chap" data-i="2"><h2 class="h2 split">Who it is for.</h2><p>For people who would rather buy once and buy well. The friend who always smells good. The colleague whose bag never looks tired. The aunty who already has everything.</p></article><article class="chap" data-i="3"><h2 class="h2 split">Wherever you are.</h2><p>We are a Nigerian store, and we deliver across the country. Abuja, Port Harcourt, Ibadan, Enugu, Kano, Lagos or a town we have never heard of: if you can order it, we will bring it to your door.</p></article></div>
+    </div>
+  </section>
+  <section class="tests" aria-labelledby="tH">
+    <div class="wrap">
+      <h2 class="h2 split" id="tH">Three tests. Every piece.</h2>
+      <p class="lede rise">Turn each card over to see what we look for.</p>
+      <div class="tgrid"><button class="test rise" aria-pressed="false"><span class="f"><img src="img/icon.webp" alt=""><span><h3>It lasts.</h3><small>Tap to turn over</small></span></span><span class="b"><p>We look at how a piece is made, what it is made of, and how it holds up with use. If it gives up early, it does not make the shelf.</p></span></button><button class="test rise" aria-pressed="false"><span class="f"><img src="img/icon.webp" alt=""><span><h3>It feels like you.</h3><small>Tap to turn over</small></span></span><span class="b"><p>Good pieces fit into the life you already have: the office, church, the owambe, the long weekend at home.</p></span></button><button class="test rise" aria-pressed="false"><span class="f"><img src="img/icon.webp" alt=""><span><h3>The price makes sense.</h3><small>Tap to turn over</small></span></span><span class="b"><p>Quality should be within reach. We price fairly, and we tell you exactly what you are paying for.</p></span></button></div>
+    </div>
+  </section>
+  <div class="band" aria-hidden="true"><div class="band-in" id="band"><span>Fragrance<img src="img/icon.webp" alt=""></span><span>Wear<img src="img/icon.webp" alt=""></span><span>Jewellery<img src="img/icon.webp" alt=""></span><span>Bags & Shoes<img src="img/icon.webp" alt=""></span><span>Skin<img src="img/icon.webp" alt=""></span><span>Living<img src="img/icon.webp" alt=""></span><span>Fragrance<img src="img/icon.webp" alt=""></span><span>Wear<img src="img/icon.webp" alt=""></span><span>Jewellery<img src="img/icon.webp" alt=""></span><span>Bags & Shoes<img src="img/icon.webp" alt=""></span><span>Skin<img src="img/icon.webp" alt=""></span><span>Living<img src="img/icon.webp" alt=""></span></div></div>
+  <section class="come">
+    <div class="wrap">
+      <h2 class="h2 split">Come in. Take your time.</h2>
+      <p class="lede rise">Six rooms, open all day, every day.</p>
+      <div class="acts rise"><a class="btn" href="shop.html">Enter the store</a><a class="btn ghost" href="talk.html">Talk to us</a></div>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <nav aria-label="Footer"><a href="shop.html">Shop</a><a href="story.html">Our Story</a><a href="talk.html">Talk to Us</a><a href="journal.html">The Journal</a></nav>
+    <p class="open">Doors open Saturday 9 January 2027, 12 noon (WAT).</p>
+    <p class="open contact"><a class="lnk" href="https://wa.me/2347057947137?text=Hello%20TEMV%C3%89RA%2C%20I%27m%20messaging%20from%20your%20website%20%28temvera.shop%29.%20" target="_blank" rel="noopener">WhatsApp us</a><span aria-hidden="true">&nbsp;&nbsp;/&nbsp;&nbsp;</span><a class="lnk" href="tel:+2347057947137">+234 705 794 7137</a><span aria-hidden="true">&nbsp;&nbsp;/&nbsp;&nbsp;</span><a class="lnk" href="mailto:info@temvera.shop">info@temvera.shop</a></p>
+    <img class="bigw" id="bigw" src="img/wordmark.webp" alt="TEMVÉRA" width="767" height="127" loading="lazy">
+    <div class="fine"><span>&copy; 2027 TEMVÉRA, Nigeria.</span><span>Delivering across Nigeria</span></div>
+  </div>
+</footer>
+<nav class="menu" id="menu" aria-label="Menu" aria-hidden="true">
+  <button class="close" id="mClose">Close</button>
+  <a href="index.html">Home</a><a href="shop.html">Shop</a><a href="story.html">Our Story</a><a href="talk.html">Talk to Us</a><a href="journal.html">The Journal</a>
+  <p class="m-note">Doors open 9 January 2027, 12 noon.</p>
+</nav>
+<script src="products.js"></script>
+<script src="site.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];const reduce=TV.reduce;
+requestAnimationFrame(()=>$('#sh').classList.add('in'));
+const frs=$$('.fr'),dots=$$('.dots i'),chs=$$('.chap');let cur=0;dots[0].classList.add('on');
+const show=i=>{if(i===cur)return;frs.forEach((f,j)=>{f.style.zIndex=j===i?3:(j===cur?2:1);f.classList.toggle('was',j===cur);f.classList.toggle('on',j===i);});
+  setTimeout(()=>frs.forEach((f,j)=>{if(j!==i)f.classList.remove('was');}),1200);dots.forEach((d,j)=>d.classList.toggle('on',j===i));chs.forEach((c,j)=>c.classList.toggle('on',j===i));cur=i;};
+const pick=()=>{const line=innerHeight*(innerWidth<820?.72:.5);let best=0,bd=1e9;chs.forEach((c,i)=>{const r=c.getBoundingClientRect();const d=r.top>line?r.top-line:(r.bottom<line?line-r.bottom:0);if(d<bd){bd=d;best=i;}});show(best);};
+addEventListener('scroll',()=>requestAnimationFrame(pick),{passive:true});
+$$('.test').forEach(t=>t.onclick=()=>{t.classList.toggle('flip');t.setAttribute('aria-pressed',String(t.classList.contains('flip')));});
+/* hero drifts; the band runs faster when you scroll and turns with you */
+const bg=$('#shbg'),band=$('#band');let x=0,v=1,ly=scrollY,dir=1;
+const loop=()=>{const y=scrollY,dy=y-ly;ly=y;if(dy)dir=dy>0?1:-1;v+=((1+Math.min(14,Math.abs(dy)*.35))-v)*.08;
+  if(!reduce){x-=v*dir;const w=band.scrollWidth/2;if(x<-w)x+=w;if(x>0)x-=w;band.style.transform=`translate3d(${x.toFixed(1)}px,0,0)`;
+    if(y<innerHeight)bg.style.translate=`0 ${(y*.3).toFixed(1)}px`;}
+  requestAnimationFrame(loop);};
+loop();
+}
+</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "TEMVÉRA", "url": "https://temvera.shop", "logo": "https://temvera.shop/img/icon.webp", "areaServed": "NG"}</script>
+</body>
+</html>

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en-NG">
+<head>
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shop fragrance, fashion, jewellery, bags and home | TEMVÉRA</title>
+<meta name="description" content="Shop TEMVÉRA: fragrance, wear, jewellery, bags and shoes, skin care and pieces for the home, chosen to last and delivered across Nigeria.">
+<!--PREVIEW--><meta name="robots" content="noindex, nofollow"><!--/PREVIEW-->
+<link rel="canonical" href="https://temvera.shop/shop.html">
+<meta property="og:title" content="Shop fragrance, fashion, jewellery, bags and home | TEMVÉRA"><meta property="og:description" content="Shop TEMVÉRA: fragrance, wear, jewellery, bags and shoes, skin care and pieces for the home, chosen to last and delivered across Nigeria."><meta property="og:type" content="website"><meta property="og:site_name" content="TEMVÉRA">
+<meta name="theme-color" content="#E7E4DF">
+<link rel="icon" href="img/fav-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="img/apple-touch.png">
+<link rel="manifest" href="site.webmanifest">
+
+<meta name="claude:search" content="TEMVÉRA shop page: product grid filtered by room with animated re-ordering, search, sort, a close-up carousel view, and a look-closer panel with zoom, swipe, sizes and add to bag.">
+<script>try{if(sessionStorage.getItem('tv_nav')){document.documentElement.classList.add('arrive');sessionStorage.removeItem('tv_nav')}}catch(e){}</script>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="site.css">
+<style>
+
+.phero{padding-bottom:28px}
+.sh-bar{position:sticky;top:var(--top);z-index:30;background:rgba(231,228,223,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid rgba(20,18,16,.08);border-bottom:1px solid rgba(20,18,16,.08);transition:top .4s var(--ease)}
+.sh-in{display:flex;align-items:center;justify-content:center}
+.tabs{position:relative;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:6px 0}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex-shrink:0;position:relative;z-index:1;min-height:44px;padding:0 16px;border:0;background:none;font-size:15px;font-weight:500;white-space:nowrap;border-radius:999px;transition:color .4s}
+.tab[aria-pressed="true"]{color:#F5F3EF}
+.ind{position:absolute;top:6px;height:44px;left:0;width:0;background:var(--ink);border-radius:999px;transition:transform .55s var(--ease),width .55s var(--ease)}
+.tools{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.srch{position:relative}
+.srch input{width:200px;min-height:44px;padding:0 14px 0 38px;border:1.5px solid rgba(20,18,16,.18);background:#F5F3EF;font:500 15px var(--sans);color:var(--ink);border-radius:999px;transition:width .4s var(--ease)}
+.srch input:focus{width:240px;outline:none;border-color:var(--ink)}
+.srch svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:16px;height:16px}
+.sel{min-height:44px;padding:0 12px;border:1.5px solid rgba(20,18,16,.18);background:#F5F3EF;font:500 15px var(--sans);color:var(--ink);border-radius:999px}
+.views{display:flex;border:1.5px solid rgba(20,18,16,.18);border-radius:999px;overflow:hidden}
+.views button{min-height:41px;padding:0 14px;border:0;background:none;font-size:14px;font-weight:500}
+.views button[aria-pressed="true"]{background:var(--ink);color:#F5F3EF}
+.roomline{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;padding:24px 0 8px}
+.roomline p{flex:1 1 280px}
+.roomline p{margin:0;font:italic 500 clamp(20px,2vw,28px)/1.3 var(--serif);font-variation-settings:'opsz' 14}
+.roomline span{font-size:15px;color:var(--soft);white-space:nowrap}
+.grid{width:min(1180px,calc(100% - 40px));margin:10px auto 0;display:grid;grid-template-columns:repeat(4,1fr);gap:34px 20px;padding-bottom:40px}
+@media (max-width:1000px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:720px){.grid{grid-template-columns:repeat(2,1fr);gap:26px 12px}}
+.pd{position:relative}
+.pd .im{display:block;position:relative;width:100%;aspect-ratio:3/4;overflow:hidden;background:#d9d3c9;border:0;padding:0;cursor:zoom-in}
+.pd .im img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s var(--ease)}
+@media (hover:hover){.pd:hover .im.in img{transform:scale(1.05)}}
+.pd .im:active img{transform:scale(1.03)}
+.pd .new{position:absolute;top:10px;left:10px;background:#F5F3EF;font-size:13px;font-weight:600;padding:3px 10px}
+.pd .add{position:absolute;right:10px;top:calc((100% - 70px) * 0 + 10px);width:44px;height:44px;border-radius:50%;background:#F5F3EF;border:0;font-size:24px;line-height:1;display:grid;place-items:center;box-shadow:0 6px 16px rgba(20,18,16,.18);transition:transform .3s var(--ease)}
+.pd .add:active{transform:scale(.88)}
+.pd .t{padding:12px 2px 0;display:flex;justify-content:space-between;gap:10px;align-items:start}
+.pd .k{font-size:13px;font-weight:600;color:var(--gold2)}
+.pd h3{margin:2px 0 0;font:600 clamp(16px,1.5vw,19px)/1.2 var(--serif);font-variation-settings:'opsz' 10}
+.pd .pr{font-weight:600;white-space:nowrap;font-size:15px;padding-top:18px}
+@media (max-width:720px){.pd .t{flex-direction:column;gap:2px}.pd .pr{padding-top:2px}}
+/* close-up view: one at a time, turning like the ring */
+.grid.close{width:100%;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:clamp(16px,3vw,40px);padding:30px calc(50% - min(36vw,210px)) 60px;scrollbar-width:none;perspective:1400px}
+.grid.close::-webkit-scrollbar{display:none}
+.grid.close .pd{flex:0 0 min(72vw,420px);scroll-snap-align:center;will-change:transform}
+.grid.close .pd h3{font-size:24px}
+.empty{text-align:center;padding:60px 20px 100px}
+.empty p{font:italic 500 24px/1.4 var(--serif);margin:0 0 18px}
+.help{padding:clamp(70px,10vw,120px) 0;text-align:center;border-top:1px solid rgba(20,18,16,.1)}
+.help .lede{margin-left:auto;margin-right:auto}
+.help .btn{margin-top:24px}
+@media (max-width:860px){.sh-in{justify-content:flex-start}.tools{order:-1;flex:1 1 100%;display:grid;grid-template-columns:1fr 1fr;gap:10px}.srch{grid-column:1/-1}.srch input,.srch input:focus{width:100%}.sel{width:100%}.views button{flex:1}}
+/* look closer */
+.qv-s{position:fixed;inset:0;z-index:86;background:rgba(20,18,16,.4);opacity:0;pointer-events:none;transition:opacity .45s}
+.qv-s.on{opacity:1;pointer-events:auto}
+.qv{position:fixed;top:0;right:0;bottom:0;z-index:87;width:min(560px,100%);background:var(--paper);transform:translateX(102%);transition:transform .6s var(--ease);display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(20,18,16,.2)}
+.qv.on{transform:none}
+.qv.drag{transition:none}
+.qv-top{display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 20px 10px;touch-action:none}
+.qv-top button{background:none;border:0;font-weight:500;padding:10px 0}
+.grab{display:none;width:44px;height:5px;border-radius:5px;background:rgba(20,18,16,.25);margin:0 auto}
+.qv-b{overflow:auto;flex:1;overscroll-behavior:contain}
+.qv-im{position:relative;aspect-ratio:4/5;overflow:hidden;background:#d9d3c9;touch-action:pan-y;cursor:zoom-in}
+.qv-im img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s var(--ease);user-select:none;-webkit-user-drag:none}
+.qv-im.z{cursor:zoom-out;touch-action:none}.qv-im.z img{transform:scale(2.2);transition:transform .35s var(--ease)}
+.qv-nav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:0;background:rgba(245,243,239,.85);font-size:24px;line-height:1;display:grid;place-items:center}
+.qv-nav.prev{left:12px}.qv-nav.next{right:12px}
+.qv-im.z .qv-nav,.qv-im.z .hint{opacity:0;pointer-events:none}
+.qv-im .hint{position:absolute;left:12px;bottom:12px;background:rgba(245,243,239,.85);font-size:13px;font-weight:500;padding:5px 10px;transition:opacity .3s}
+.qv-info{padding:22px 22px calc(30px + env(safe-area-inset-bottom))}
+.qv-info .k{font-size:14px;font-weight:600;color:var(--gold2)}
+.qv-info h2{margin:4px 0 0;font:600 clamp(30px,3vw,38px)/1.08 var(--serif);font-variation-settings:'opsz' 16}
+.qv-pr{margin-top:8px;font-size:19px;font-weight:600}
+.qv-line{margin:14px 0 0;font:italic 500 20px/1.4 var(--serif)}
+.qv-d{margin:10px 0 0;color:var(--body);font-weight:500}
+.sizes{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.sizes .chip{min-width:52px;padding:0 14px}
+.sizes.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.buy{display:flex;gap:12px;margin-top:20px;align-items:center}
+.buy .qty{margin:0}.buy .qty button{width:44px;height:52px}.buy .qty span{min-width:28px;text-align:center;font-weight:600}
+.buy .btn{flex:1}
+.notes{list-style:none;padding:0;margin:20px 0 0;font-size:15px;color:var(--body)}
+.notes li{padding:10px 0;border-top:1px solid rgba(20,18,16,.08)}
+.pair-h{margin:26px 0 12px;font:600 22px var(--serif)}
+.pair{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pair button{border:0;background:none;padding:0;text-align:left}
+.pair img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
+.pair span{display:block;margin-top:6px;font-size:14px;font-weight:500;line-height:1.3}
+.qv-b .swap{animation:swap .5s var(--ease)}
+@keyframes swap{from{opacity:0;transform:translateX(var(--sx,30px))}}
+@media (max-width:720px){
+  .qv{top:auto;left:0;width:100%;height:92svh;border-radius:18px 18px 0 0;transform:translateY(102%)}
+  .grab{display:block;position:absolute;left:50%;top:8px;transform:translateX(-50%)}
+  .qv-top{position:relative;padding-top:16px}
+}
+
+</style>
+</head>
+<body data-page="shop">
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar solid" id="bar">
+  <div class="l"><button id="mOpen" aria-controls="menu" aria-expanded="false">Menu</button><a class="wide" href="shop.html">Shop</a><a class="wide" href="journal.html">The Journal</a></div>
+  <a href="index.html" aria-label="TEMVÉRA home"><img class="w" src="img/wordmark.webp" alt="TEMVÉRA" width="767" height="127"></a>
+  <div class="r"><a class="wide" href="shop.html#search">Search</a><button id="bagN" aria-controls="drawer">Bag (0)</button></div>
+</header>
+<main id="main">
+  <section class="phero wrap">
+    <h1 class="split">Everything in the house.</h1>
+    <p class="lede rise">Six rooms of pieces chosen to last. Tap any piece to look closer, or add it straight to your bag.</p>
+  </section>
+  <div class="sh-bar" id="shBar">
+    <div class="wrap sh-in">
+      <div class="tabs" id="tabs" role="group" aria-label="Rooms"><span class="ind" id="ind"></span><button class="tab" data-room="all" aria-pressed="true">All</button><button class="tab" data-room="fragrance" aria-pressed="false">Fragrance</button><button class="tab" data-room="wear" aria-pressed="false">Wear</button><button class="tab" data-room="jewellery" aria-pressed="false">Jewellery</button><button class="tab" data-room="bags-shoes" aria-pressed="false">Bags &amp; Shoes</button><button class="tab" data-room="skin" aria-pressed="false">Skin</button><button class="tab" data-room="living" aria-pressed="false">Living</button></div>
+    </div>
+  </div>
+  <div class="wrap roomline"><p id="rline">Every room, every piece.</p><span id="cnt" aria-live="polite"></span>
+      <div class="tools">
+        <label class="srch"><span class="sr">Search the shelves</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="5.2"/><path d="M11 11l3.6 3.6"/></svg><input id="q" type="search" placeholder="Search" autocomplete="off"></label>
+        <label><span class="sr">Sort</span><select class="sel" id="sort"><option value="new">Newest</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option></select></label>
+        <div class="views" role="group" aria-label="View"><button id="vGrid" aria-pressed="true">Grid</button><button id="vClose" aria-pressed="false">Close-up</button></div>
+      </div>
+  </div>
+  <div class="grid" id="grid"><article class="pd" data-id="rings" data-room="jewellery" data-p="12500" data-o="0" data-s="small gold hoops jewellery">
+<button class="im unveil" data-open="rings" aria-label="Look closer at Small gold hoops"><img src="img/rings-s.jpg" alt="Small gold hoops" loading="eager" width="700" height="933"><span class="new">New</span></button>
+<button class="add" data-add="rings" aria-label="Add Small gold hoops to bag"><span aria-hidden="true">+</span></button>
+<div class="t"><div><div class="k">Jewellery</div><h3>Small gold hoops</h3></div><div class="pr">₦12,500</div></div>
+</article><article class="pd" data-id="afro" data-room="jewellery" data-p="9800" data-o="1" data-s="cowrie hoop earrings jewellery">
+<button class="im unveil" data-open="afro" aria-label="Look closer at Cowrie hoop earrings"><img src="img/afro-s.jpg" alt="Cowrie hoop earrings" loading="eager" width="700" height="933"><span class="new">New</span></button>
+<button class="add" data-add="afro" aria-label="Add Cowrie hoop earrings to bag"><span aria-hidden="true">+</span></button>
+<div class="t"><div><div class="k">Jewellery</div><h3>Cowrie hoop earrings</h3></div><div class="pr">₦9,800</div></div>
+</article><article class="pd" data-id="flower" data-room="jewellery" data-p="15000" data-o="2" data-s="fine chain pendant jewellery">
+<button class="im unveil" data-open="flower" aria-label="Look closer at Fine chain pendant"><img src="img/flower-s.jpg" alt="Fine chain pendant" loading="eager" width="700" height="933"><span class="new">New</span></button>
+<button class="add" data-add="flower" aria-label="Add Fine chain pendant to bag"><span aria-hidden="true">+</span></button>
+<div class="t"><div><div class="k">Jewellery</div><h3>Fine chain pendant</h3></div><div class="pr">₦15,000</div></div>
+</article><article class="pd" data-id="cream1" data-room="skin" data-p="5200" data-o="3" data-s="hand cream skin">
+<button class="im unveil" data-open="cream1" aria-label="Look closer at Hand cream"><img src="img/cream1-s.jpg" alt="Hand cream" loading="eager" width="700" height="933"><span class="new">New</span></button>
+<button class="add" data-add="cream1" aria-label="Add Hand cream to bag"><span aria-hidden="true">+</span></button>
+<div class="t"><div><div class="k">Skin</div><h3>Hand cream</h3></div><div class="pr">₦5,200</div></div>
+</article><article class="pd" data-id="tray" data-room="living" data-p="16500" data-o="4" data-s="wood serving board living">
+<button class="im unveil" data-open="tray" aria-label="Look closer at Wood serving board"><img src="img/tray-s.jpg" alt="Wood serving board" loading="lazy" width="700" height="933"><span class="new">New</span></button>
+<button class="add" data-add="tray" aria-label="Add Wood serving board to bag"><span aria-hidden="true">+</span></button>
+<div class="t"><div><div class="k">Living</div><h3>Wood serving board</h3></div><div class="pr">₦16,500</div></div>
+</article><article class="pd" data-id="mirror" data-room="living" data-p="34000" data-o="5" data-s="round wall mirror living">
+<button class="im unveil" data-open="mirror" aria-label="Look closer at Round wall mirror"><img src="img/mirror-s.jpg" alt="Round wall mirror" loading="lazy" width="700" height="933"><span class="new">New</span></button>
+<button class="add" data-add="mirror" aria-label="Add Round wall mirror to bag"><span aria-hidden="true">+</span></button>
+<div class="t"><div><div class="k">Living</div><h3>Round wall mirror</h3></div><div class="pr">₦34,000</div></div>
+</article><article class="pd" data-id="spray" data-room="fragrance" data-p="38500" data-o="6" data-s="signature eau de parfum fragrance">
+<button class="im unveil" data-open="spray" aria-label="Look closer at Signature eau de parfum"><img src="img/spray-s.jpg" alt="Signature eau de parfum" loading="lazy" width="700" height="933"></button>
+<button class="add" data-add="spray" aria-label="Add Signature eau de parfum to bag"><span aria-hidden="true">+</span></button>
+<div class="t"><div><div class="k">Fragrance</div><h3>Signature eau de parfum</h3></div><div class="pr">₦38,500</div></div>
+</article><article class="pd" data-id="fabric" data-room="wear" data-p="24000" data-o="7" data-s="soft knit cardigan wear">
+<button class="im unveil" data-open="fabric" aria-label="Look closer at Soft knit cardigan"><img src="img/fabric-s.jpg" alt="Soft knit cardigan" loading="lazy" width="700" height="933"></button>
+<button class="add" data-add="fabric" aria-label="Add Soft knit cardigan to bag"><span aria-hidden="true">+</span></button>
+<div class="t"><div><div class="k">Wear</div><h3>Soft knit cardigan</h3></div><div class="pr">₦24,000</div></div>
+</article><article class="pd" data-id="collar" data-room="wear" data-p="32000" data-o="8" data-s="ankara print jacket wear">
+<button class="im unveil" data-open="collar" aria-label="Look closer at Ankara print jacket"><img src="img/collar-s.jpg" alt="Ankara print jacket" loading="lazy" width="700" height="933"></button>
+<button class="add" data-add="collar" aria-label="Add Ankara print jacket to bag"><span aria-hidden="true">+</span></button>
+<div class="t"><div><div class="k">Wear</div><h3>Ankara print jacket</h3></div><div class="pr">₦32,000</div></div>
+</article><article class="pd" data-id="necklace" data-room="jewellery" data-p="27500" data-o="9" data-s="crystal statement necklace jewellery">
+<button class="im unveil" data-open="necklace" aria-label="Look closer at Crystal statement necklace"><img src="img/necklace-s.jpg" alt="Crystal statement necklace" loading="lazy" width="700" height="933"></button>
+<button class="add" data-add="necklace" aria-label="Add Crystal statement necklace to bag"><span aria-hidden="true">+</span></button>
+<div class="t"><div><div class="k">Jewellery</div><h3>Crystal statement necklace</h3></div><div class="pr">₦27,500</div></div>
+</article><article class="pd" data-id="goldneck" data-room="jewellery" data-p="21000" data-o="10" data-s="filigree drop earrings jewellery">
+<button class="im unveil" data-open="goldneck" aria-label="Look closer at Filigree drop earrings"><img src="img/goldneck-s.jpg" alt="Filigree drop earrings" loading="lazy" width="700" height="933"></button>
+<button class="add" data-add="goldneck" aria-label="Add Filigree drop earrings to bag"><span aria-hidden="true">+</span></button>
+<div class="t"><div><div class="k">Jewellery</div><h3>Filigree drop earrings</h3></div><div class="pr">₦21,000</div></div>
+</article><article class="pd" data-id="suede" data-room="bags-shoes" data-p="19500" data-o="11" data-s="buckle suede sandals bags &amp; shoes">
+<button class="im unveil" data-open="suede" aria-label="Look closer at Buckle suede sandals"><img src="img/suede-s.jpg" alt="Buckle suede sandals" loading="lazy" width="700" height="933"></button>
+<button class="add" data-add="suede" aria-label="Add Buckle suede sandals to bag"><span aria-hidden="true">+</span></button>
+<div class="t"><div><div class="k">Bags &amp; Shoes</div><h3>Buckle suede sandals</h3></div><div class="pr">₦19,500</div></div>
+</article><article class="pd" data-id="heels" data-room="bags-shoes" data-p="26000" data-o="12" data-s="strappy block heels bags &amp; shoes">
+<button class="im unveil" data-open="heels" aria-label="Look closer at Strappy block heels"><img src="img/heels-s.jpg" alt="Strappy block heels" loading="lazy" width="700" height="933"></button>
+<button class="add" data-add="heels" aria-label="Add Strappy block heels to bag"><span aria-hidden="true">+</span></button>
+<div class="t"><div><div class="k">Bags &amp; Shoes</div><h3>Strappy block heels</h3></div><div class="pr">₦26,000</div></div>
+</article><article class="pd" data-id="tote" data-room="bags-shoes" data-p="45000" data-o="13" data-s="everyday leather tote bags &amp; shoes">
+<button class="im unveil" data-open="tote" aria-label="Look closer at Everyday leather tote"><img src="img/tote-s.jpg" alt="Everyday leather tote" loading="lazy" width="700" height="933"></button>
+<button class="add" data-add="tote" aria-label="Add Everyday leather tote to bag"><span aria-hidden="true">+</span></button>
+<div class="t"><div><div class="k">Bags &amp; Shoes</div><h3>Everyday leather tote</h3></div><div class="pr">₦45,000</div></div>
+</article><article class="pd" data-id="satchel" data-room="bags-shoes" data-p="39000" data-o="14" data-s="grey buckle satchel bags &amp; shoes">
+<button class="im unveil" data-open="satchel" aria-label="Look closer at Grey buckle satchel"><img src="img/satchel-s.jpg" alt="Grey buckle satchel" loading="lazy" width="700" height="933"></button>
+<button class="add" data-add="satchel" aria-label="Add Grey buckle satchel to bag"><span aria-hidden="true">+</span></button>
+<div class="t"><div><div class="k">Bags &amp; Shoes</div><h3>Grey buckle satchel</h3></div><div class="pr">₦39,000</div></div>
+</article><article class="pd" data-id="cream2" data-room="skin" data-p="8500" data-o="15" data-s="daily body cream skin">
+<button class="im unveil" data-open="cream2" aria-label="Look closer at Daily body cream"><img src="img/cream2-s.jpg" alt="Daily body cream" loading="lazy" width="700" height="933"></button>
+<button class="add" data-add="cream2" aria-label="Add Daily body cream to bag"><span aria-hidden="true">+</span></button>
+<div class="t"><div><div class="k">Skin</div><h3>Daily body cream</h3></div><div class="pr">₦8,500</div></div>
+</article><article class="pd" data-id="candle" data-room="living" data-p="11000" data-o="16" data-s="scented candle living">
+<button class="im unveil" data-open="candle" aria-label="Look closer at Scented candle"><img src="img/candle-s.jpg" alt="Scented candle" loading="lazy" width="700" height="933"></button>
+<button class="add" data-add="candle" aria-label="Add Scented candle to bag"><span aria-hidden="true">+</span></button>
+<div class="t"><div><div class="k">Living</div><h3>Scented candle</h3></div><div class="pr">₦11,000</div></div>
+</article></div>
+  <div class="empty wrap" id="empty" hidden><p>Nothing matches that yet.</p><button class="btn ghost" id="clr">Clear the search</button></div>
+  <section class="help">
+    <div class="wrap">
+      <h2 class="h2 split">Not sure what to choose?</h2>
+      <p class="lede rise">Tell us who it is for and what the day looks like. We will help you pick.</p>
+      <a class="btn rise" href="talk.html">Talk to us</a>
+    </div>
+  </section>
+</main>
+<div class="qv-s" id="qvS"></div>
+<section class="qv" id="qv" role="dialog" aria-modal="true" aria-labelledby="qvN" aria-hidden="true">
+  <div class="qv-top" id="qvTop"><span class="grab" aria-hidden="true"></span><span id="qvPos" style="font-size:14px;color:var(--soft)"></span><button id="qvX">Close</button></div>
+  <div class="qv-b" id="qvB">
+    <div class="qv-im" id="qvIm"><img id="qvImg" alt="" draggable="false"><button class="qv-nav prev" id="qvPrev" aria-label="Previous piece">&lsaquo;</button><button class="qv-nav next" id="qvNext" aria-label="Next piece">&rsaquo;</button><span class="hint">Tap to zoom, swipe for more</span></div>
+    <div class="qv-info" id="qvInfo">
+      <div class="k" id="qvK"></div><h2 id="qvN"></h2><div class="qv-pr" id="qvP"></div>
+      <p class="qv-line" id="qvL"></p><p class="qv-d" id="qvD"></p>
+      <div class="sizes" id="qvSz" role="group" aria-label="Size"></div>
+      <div class="buy"><div class="qty"><button id="qm" aria-label="One less">&minus;</button><span id="qn">1</span><button id="qp" aria-label="One more">+</button></div><button class="btn" id="qvAdd">Add to bag</button></div>
+      <a class="lnk" id="qvWa" href="#" target="_blank" rel="noopener" style="display:inline-block;margin-top:16px;font-weight:600">Ask about this piece on WhatsApp</a>
+      <ul class="notes"><li>Delivery anywhere in Nigeria, with the cost shown at checkout.</li><li>Gift wrapping and a handwritten note, if you want them.</li></ul>
+      <h3 class="pair-h">Goes well with</h3><div class="pair" id="qvPair"></div>
+    </div>
+  </div>
+</section>
+<footer class="foot">
+  <div class="wrap">
+    <nav aria-label="Footer"><a href="shop.html">Shop</a><a href="story.html">Our Story</a><a href="talk.html">Talk to Us</a><a href="journal.html">The Journal</a></nav>
+    <p class="open">Doors open Saturday 9 January 2027, 12 noon (WAT).</p>
+    <p class="open contact"><a class="lnk" href="https://wa.me/2347057947137?text=Hello%20TEMV%C3%89RA%2C%20I%27m%20messaging%20from%20your%20website%20%28temvera.shop%29.%20" target="_blank" rel="noopener">WhatsApp us</a><span aria-hidden="true">&nbsp;&nbsp;/&nbsp;&nbsp;</span><a class="lnk" href="tel:+2347057947137">+234 705 794 7137</a><span aria-hidden="true">&nbsp;&nbsp;/&nbsp;&nbsp;</span><a class="lnk" href="mailto:info@temvera.shop">info@temvera.shop</a></p>
+    <img class="bigw" id="bigw" src="img/wordmark.webp" alt="TEMVÉRA" width="767" height="127" loading="lazy">
+    <div class="fine"><span>&copy; 2027 TEMVÉRA, Nigeria.</span><span>Delivering across Nigeria</span></div>
+  </div>
+</footer>
+<nav class="menu" id="menu" aria-label="Menu" aria-hidden="true">
+  <button class="close" id="mClose">Close</button>
+  <a href="index.html">Home</a><a href="shop.html">Shop</a><a href="story.html">Our Story</a><a href="talk.html">Talk to Us</a><a href="journal.html">The Journal</a>
+  <p class="m-note">Doors open 9 January 2027, 12 noon.</p>
+</nav>
+<script src="products.js"></script>
+<script src="site.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const P=TV_P,naira=TV_NAIRA,reduce=TV.reduce;
+const LINES={"fragrance": "Scents that outlast the last meeting.", "wear": "Clothes for real days, office to owambe.", "jewellery": "Gold, crystal, cowrie. Pieces to hand down.", "bags-shoes": "Made for real roads and long days.", "skin": "Care for the skin you live in.", "living": "Small things that make a home feel like yours."};
+const grid=$('#grid'),cards=[...grid.children],tabs=$$('.tab'),ind=$('#ind');
+let room='all',q='',sort='new',vis=cards.slice();
+const moveInd=()=>{const t=tabs.find(t=>t.dataset.room===room);ind.style.width=t.offsetWidth+'px';ind.style.transform=`translateX(${t.offsetLeft}px)`;t.scrollIntoView({block:'nearest',inline:'nearest',behavior:reduce?'auto':'smooth'});};
+const apply=(anim=true)=>{const run=()=>{vis=cards.filter(c=>(room==='all'||c.dataset.room===room)&&(!q||c.dataset.s.includes(q)));
+    cards.forEach(c=>c.hidden=!vis.includes(c));
+    vis.sort(sort==='new'?(a,b)=>a.dataset.o-b.dataset.o:(a,b)=>(a.dataset.p-b.dataset.p)*(sort==='low'?1:-1));vis.forEach(c=>grid.appendChild(c));
+    $('#empty').hidden=vis.length>0;$('#cnt').textContent=vis.length===1?'1 piece':vis.length+' pieces';
+    $('#rline').textContent=q?`Searching for “${q}”`:(room==='all'?'Every room, every piece.':LINES[room]);};
+  anim&&!grid.classList.contains('close')?TV.flip(cards,run):run();
+  $('#rline').animate&&!reduce&&$('#rline').animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:500});
+  tabs.forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.room===room)));moveInd();cover();};
+$('#tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(!t)return;room=t.dataset.room;history.replaceState(null,'',room==='all'?location.pathname:'#'+room);apply();});
+let qt;$('#q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{q=e.target.value.trim().toLowerCase();apply();},160);});
+$('#sort').onchange=e=>{sort=e.target.value;apply();};
+$('#clr').onclick=()=>{$('#q').value='';q='';room='all';apply();};
+addEventListener('resize',moveInd);
+
+/* grid or close-up */
+const setView=c=>{grid.classList.toggle('close',c);$('#vGrid').setAttribute('aria-pressed',String(!c));$('#vClose').setAttribute('aria-pressed',String(c));
+  cards.forEach(x=>x.style.transform='');if(!reduce)grid.animate([{opacity:0},{opacity:1}],{duration:500});if(c){grid.scrollLeft=0;cover();}};
+$('#vGrid').onclick=()=>setView(false);$('#vClose').onclick=()=>setView(true);
+function cover(){if(!grid.classList.contains('close')||reduce)return;const g=grid.getBoundingClientRect(),cx=g.left+g.width/2;
+  vis.forEach(c=>{const r=c.getBoundingClientRect(),d=Math.max(-1.5,Math.min(1.5,(r.left+r.width/2-cx)/r.width));c.style.transform=`rotateY(${(-d*22).toFixed(1)}deg) scale(${(1-Math.min(1,Math.abs(d))*.14).toFixed(3)})`;c.style.opacity=(1-Math.min(1,Math.abs(d))*.45).toFixed(2);});}
+grid.addEventListener('scroll',()=>requestAnimationFrame(cover),{passive:true});
+
+/* add straight to bag; pieces with sizes open first */
+grid.addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(a){const p=P[a.dataset.add];if(p.sizes){open(p.id);TV.toast('Pick a size first.');return;}TV.add(p.id,{img:a.parentNode.querySelector('img')});a.animate&&a.animate([{transform:'rotate(0)'},{transform:'rotate(90deg) scale(.9)'},{transform:'rotate(0)'}],{duration:500});return;}
+  const o=e.target.closest('[data-open]');if(o)open(o.dataset.open);});
+
+/* look closer */
+const qv=$('#qv'),qvS=$('#qvS'),im=$('#qvIm'),img=$('#qvImg');let cur=null,size=null,qty=1,last=null;
+function fill(id,dir){const p=P[id];cur=p;size=null;qty=1;$('#qn').textContent=1;
+  img.src=`img/${id}-s.jpg`;img.alt=p.name;$('#qvK').textContent=TV_ROOM[p.room];$('#qvN').textContent=p.name;$('#qvP').textContent=naira(p.price);$('#qvL').textContent=p.line;$('#qvD').textContent=p.detail;
+  $('#qvSz').innerHTML=(p.sizes||[]).map(s=>`<button class="chip" data-sz="${s}" aria-pressed="false">${s}</button>`).join('');$('#qvSz').hidden=!p.sizes;$('#qvWa').href='https://wa.me/2347057947137?text='+encodeURIComponent(`Hello TEMVÉRA, I'm on your website (temvera.shop) looking at the ${p.name} (${naira(p.price)}). `);
+  const same=TV_PRODUCTS.filter(x=>x.room===p.room&&x.id!==id),rest=TV_PRODUCTS.filter(x=>x.room!==p.room);const pr=same.concat(rest).slice(0,3);
+  $('#qvPair').innerHTML=pr.map(x=>`<button data-go="${x.id}"><img src="img/${x.id}-s.jpg" alt="" loading="lazy"><span>${x.name}</span></button>`).join('');
+  const i=vis.findIndex(c=>c.dataset.id===id);$('#qvPos').textContent=i>=0?`${i+1} of ${vis.length}`:'';
+  im.classList.remove('z');
+  if(dir&&!reduce){[im,$('#qvInfo')].forEach(el=>el.animate([{opacity:0,transform:`translateX(${dir*40}px)`},{opacity:1,transform:'none'}],{duration:450,easing:'cubic-bezier(.2,.8,.2,1)'}));}
+  history.replaceState(null,'','#p-'+id);}
+function open(id){last=document.activeElement;fill(id);qv.classList.add('on');qvS.classList.add('on');qv.setAttribute('aria-hidden','false');document.body.classList.add('lock');$('#qvB').scrollTop=0;setTimeout(()=>$('#qvX').focus(),50);}
+function close(){qv.classList.remove('on');qvS.classList.remove('on');qv.setAttribute('aria-hidden','true');qv.style.transform='';document.body.classList.remove('lock');history.replaceState(null,'',room==='all'?location.pathname:'#'+room);last&&last.focus&&last.focus();}
+const step=d=>{const list=vis.length?vis:cards;let i=list.findIndex(c=>c.dataset.id===cur.id);i=(i+d+list.length)%list.length;fill(list[i].dataset.id,d);};
+$('#qvX').onclick=close;qvS.onclick=close;$('#qvPrev').onclick=e=>{e.stopPropagation();step(-1);};$('#qvNext').onclick=e=>{e.stopPropagation();step(1);};
+addEventListener('keydown',e=>{if(!qv.classList.contains('on'))return;if(e.key==='Escape')close();if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);});
+$('#qvSz').addEventListener('click',e=>{const b=e.target.closest('[data-sz]');if(!b)return;size=b.dataset.sz;$$('#qvSz .chip').forEach(c=>c.setAttribute('aria-pressed',String(c===b)));});
+$('#qm').onclick=()=>{qty=Math.max(1,qty-1);$('#qn').textContent=qty;};$('#qp').onclick=()=>{qty=Math.min(9,qty+1);$('#qn').textContent=qty;};
+$('#qvAdd').onclick=()=>{if(cur.sizes&&!size){const s=$('#qvSz');s.classList.remove('shake');s.offsetWidth;s.classList.add('shake');TV.toast('Pick a size first.');return;}
+  TV.add(cur.id,{size,qty,img});};
+$('#qvPair').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){fill(b.dataset.go,1);$('#qvB').scrollTo({top:0,behavior:reduce?'auto':'smooth'});}});
+/* image: tap to zoom and drag to look around; swipe to move between pieces */
+let sx=0,sy=0,moved=0,down=false;
+im.addEventListener('pointerdown',e=>{if(e.target.closest('.qv-nav'))return;down=true;sx=e.clientX;sy=e.clientY;moved=0;});
+im.addEventListener('pointermove',e=>{const r=im.getBoundingClientRect();if(im.classList.contains('z')){img.style.transformOrigin=`${((e.clientX-r.left)/r.width*100).toFixed(1)}% ${((e.clientY-r.top)/r.height*100).toFixed(1)}%`;}
+  if(down)moved=Math.max(moved,Math.abs(e.clientX-sx));});
+im.addEventListener('pointerup',e=>{if(!down)return;down=false;const dx=e.clientX-sx;
+  if(!im.classList.contains('z')&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(e.clientY-sy)){step(dx<0?1:-1);return;}
+  if(moved<8){const r=im.getBoundingClientRect();img.style.transformOrigin=`${((e.clientX-r.left)/r.width*100).toFixed(1)}% ${((e.clientY-r.top)/r.height*100).toFixed(1)}%`;im.classList.toggle('z');}});
+im.addEventListener('pointercancel',()=>down=false);
+/* on phones, pull the sheet down to close it */
+let gy=0,gd=false,gdy=0;const top=$('#qvTop');
+top.addEventListener('pointerdown',e=>{if(innerWidth>720||e.target.closest('button'))return;gd=true;gy=e.clientY;gdy=0;qv.classList.add('drag');top.setPointerCapture(e.pointerId);});
+top.addEventListener('pointermove',e=>{if(!gd)return;gdy=Math.max(0,e.clientY-gy);qv.style.transform=`translateY(${gdy}px)`;});
+const gEnd=()=>{if(!gd)return;gd=false;qv.classList.remove('drag');if(gdy>110)close();else qv.style.transform='';};
+top.addEventListener('pointerup',gEnd);top.addEventListener('pointercancel',gEnd);
+
+/* arriving with a room, a search or a piece in the link */
+const h=decodeURIComponent(location.hash.slice(1));
+if(TV_ROOM[h])room=h;
+apply(false);
+if(h==='search')setTimeout(()=>$('#q').focus(),300);
+if(h.startsWith('q=')){q=h.slice(2).toLowerCase();$('#q').value=h.slice(2);apply(false);}
+if(h.startsWith('p-')&&P[h.slice(2)])setTimeout(()=>open(h.slice(2)),reduce?0:500);
+addEventListener('hashchange',()=>{const h=decodeURIComponent(location.hash.slice(1));if(h.startsWith('p-')&&P[h.slice(2)]&&!qv.classList.contains('on'))open(h.slice(2));else if(TV_ROOM[h]&&h!==room){room=h;apply();}});
+}
+</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "TEMVÉRA shop", "itemListElement": [{"@type": "ListItem", "position": 1, "item": {"@type": "Product", "name": "Small gold hoops", "image": "https://temvera.shop/img/rings-s.jpg", "description": "Small gold-tone hoops with a hinged clasp. Comfortable enough to sleep in.", "offers": {"@type": "Offer", "priceCurrency": "NGN", "price": 12500, "availability": "https://schema.org/InStock"}}}, {"@type": "ListItem", "position": 2, "item": {"@type": "Product", "name": "Cowrie hoop earrings", "image": "https://temvera.shop/img/afro-s.jpg", "description": "Wide hoops lined with natural cowrie shells. Light on the ear, loud in the room.", "offers": {"@type": "Offer", "priceCurrency": "NGN", "price": 9800, "availability": "https://schema.org/InStock"}}}, {"@type": "ListItem", "position": 3, "item": {"@type": "Product", "name": "Fine chain pendant", "image": "https://temvera.shop/img/flower-s.jpg", "description": "A slim chain with a small pendant drop. Wear it alone or layer it.", "offers": {"@type": "Offer", "priceCurrency": "NGN", "price": 15000, "availability": "https://schema.org/InStock"}}}, {"@type": "ListItem", "position": 4, "item": {"@type": "Product", "name": "Hand cream", "image": "https://temvera.shop/img/cream1-s.jpg", "description": "A non-greasy hand cream in a travel tube. Keep one in every bag.", "offers": {"@type": "Offer", "priceCurrency": "NGN", "price": 5200, "availability": "https://schema.org/InStock"}}}, {"@type": "ListItem", "position": 5, "item": {"@type": "Product", "name": "Wood serving board", "image": "https://temvera.shop/img/tray-s.jpg", "description": "Solid wood board with a natural edge. Wipe clean and oil now and then.", "offers": {"@type": "Offer", "priceCurrency": "NGN", "price": 16500, "availability": "https://schema.org/InStock"}}}, {"@type": "ListItem", "position": 6, "item": {"@type": "Product", "name": "Round wall mirror", "image": "https://temvera.shop/img/mirror-s.jpg", "description": "A round mirror with a slim metal frame. Hangs from a single hook.", "offers": {"@type": "Offer", "priceCurrency": "NGN", "price": 34000, "availability": "https://schema.org/InStock"}}}, {"@type": "ListItem", "position": 7, "item": {"@type": "Product", "name": "Signature eau de parfum", "image": "https://temvera.shop/img/spray-s.jpg", "description": "Eau de parfum, 50ml. Warm amber and soft woods with a bright citrus open. Spray on pulse points after you moisturise.", "offers": {"@type": "Offer", "priceCurrency": "NGN", "price": 38500, "availability": "https://schema.org/InStock"}}}, {"@type": "ListItem", "position": 8, "item": {"@type": "Product", "name": "Soft knit cardigan", "image": "https://temvera.shop/img/fabric-s.jpg", "description": "Light, breathable knit with a relaxed fit. Throw it over a dress or a shirt and forget about it.", "offers": {"@type": "Offer", "priceCurrency": "NGN", "price": 24000, "availability": "https://schema.org/InStock"}}}, {"@type": "ListItem", "position": 9, "item": {"@type": "Product", "name": "Ankara print jacket", "image": "https://temvera.shop/img/collar-s.jpg", "description": "Structured jacket in bold ankara print with a crisp contrast collar. Easy over plain trousers or a slip dress.", "offers": {"@type": "Offer", "priceCurrency": "NGN", "price": 32000, "availability": "https://schema.org/InStock"}}}, {"@type": "ListItem", "position": 10, "item": {"@type": "Product", "name": "Crystal statement necklace", "image": "https://temvera.shop/img/necklace-s.jpg", "description": "Crystal collar necklace with an adjustable chain. Made to sit just under the collarbone.", "offers": {"@type": "Offer", "priceCurrency": "NGN", "price": 27500, "availability": "https://schema.org/InStock"}}}, {"@type": "ListItem", "position": 11, "item": {"@type": "Product", "name": "Filigree drop earrings", "image": "https://temvera.shop/img/goldneck-s.jpg", "description": "Gold-tone filigree drops with a secure hook back. Light enough for a full day.", "offers": {"@type": "Offer", "priceCurrency": "NGN", "price": 21000, "availability": "https://schema.org/InStock"}}}, {"@type": "ListItem", "position": 12, "item": {"@type": "Product", "name": "Buckle suede sandals", "image": "https://temvera.shop/img/suede-s.jpg", "description": "Soft suede straps, adjustable buckles and a cushioned footbed.", "offers": {"@type": "Offer", "priceCurrency": "NGN", "price": 19500, "availability": "https://schema.org/InStock"}}}, {"@type": "ListItem", "position": 13, "item": {"@type": "Product", "name": "Strappy block heels", "image": "https://temvera.shop/img/heels-s.jpg", "description": "A steady block heel with soft straps that do not dig in. Dance-floor tested.", "offers": {"@type": "Offer", "priceCurrency": "NGN", "price": 26000, "availability": "https://schema.org/InStock"}}}, {"@type": "ListItem", "position": 14, "item": {"@type": "Product", "name": "Everyday leather tote", "image": "https://temvera.shop/img/tote-s.jpg", "description": "Full-grain leather that softens and deepens with use. Fits a laptop, a charger and the rest of the day.", "offers": {"@type": "Offer", "priceCurrency": "NGN", "price": 45000, "availability": "https://schema.org/InStock"}}}, {"@type": "ListItem", "position": 15, "item": {"@type": "Product", "name": "Grey buckle satchel", "image": "https://temvera.shop/img/satchel-s.jpg", "description": "Structured satchel with two buckle straps, a top handle and a detachable shoulder strap.", "offers": {"@type": "Offer", "priceCurrency": "NGN", "price": 39000, "availability": "https://schema.org/InStock"}}}, {"@type": "ListItem", "position": 16, "item": {"@type": "Product", "name": "Daily body cream", "image": "https://temvera.shop/img/cream2-s.jpg", "description": "A rich, fast-sinking cream for everyday use. Best on damp skin after a shower.", "offers": {"@type": "Offer", "priceCurrency": "NGN", "price": 8500, "availability": "https://schema.org/InStock"}}}, {"@type": "ListItem", "position": 17, "item": {"@type": "Product", "name": "Scented candle", "image": "https://temvera.shop/img/candle-s.jpg", "description": "A clean-burning candle in a reusable glass. Light it for an hour at a time.", "offers": {"@type": "Offer", "priceCurrency": "NGN", "price": 11000, "availability": "https://schema.org/InStock"}}}]}</script>
+</body>
+</html>

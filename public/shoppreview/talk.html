@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en-NG">
+<head>
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Talk to Us | TEMVÉRA</title>
+<meta name="description" content="Questions about an order, a size or a gift? Talk to TEMVÉRA on WhatsApp or email, or send a message here. Delivery, returns and payment answered.">
+<!--PREVIEW--><meta name="robots" content="noindex, nofollow"><!--/PREVIEW-->
+<link rel="canonical" href="https://temvera.shop/talk.html">
+<meta property="og:title" content="Talk to Us | TEMVÉRA"><meta property="og:description" content="Questions about an order, a size or a gift? Talk to TEMVÉRA on WhatsApp or email, or send a message here. Delivery, returns and payment answered."><meta property="og:type" content="website"><meta property="og:site_name" content="TEMVÉRA">
+<meta name="theme-color" content="#E7E4DF">
+<link rel="icon" href="img/fav-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="img/apple-touch.png">
+<link rel="manifest" href="site.webmanifest">
+
+<meta name="claude:search" content="TEMVÉRA Talk to Us page: WhatsApp and email cards, a one-question-at-a-time message form that slides between steps and ends with a drawn tick, and an animated questions list.">
+<script>try{if(sessionStorage.getItem('tv_nav')){document.documentElement.classList.add('arrive');sessionStorage.removeItem('tv_nav')}}catch(e){}</script>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="site.css">
+<style>
+
+.tk{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(24px,5vw,70px);align-items:start;padding-bottom:clamp(70px,10vw,130px)}
+@media (max-width:860px){.tk{grid-template-columns:1fr}}
+.ways{display:grid;gap:14px}
+.way{display:grid;grid-template-columns:52px 1fr auto;gap:16px;align-items:center;padding:20px;background:var(--paper);text-decoration:none;border:1px solid rgba(20,18,16,.06);transition:transform .4s var(--ease),box-shadow .4s}
+.way:active{transform:scale(.98)}
+@media (hover:hover){.way:hover{transform:translateY(-3px);box-shadow:0 16px 30px -18px rgba(20,18,16,.35)}}
+.way .ic{width:52px;height:52px;border-radius:50%;background:var(--ink);display:grid;place-items:center;color:#E2C27F}
+.way .ic svg{width:22px;height:22px}
+.way b{display:block;font:600 21px/1.2 var(--serif)}
+.way span{font-size:15px;color:var(--body);font-weight:500}
+.way .go{font-size:22px;transition:transform .4s var(--ease)}
+.way:hover .go{transform:translateX(4px)}
+.hours{padding:20px;border:1.5px dashed rgba(20,18,16,.2);font-size:15px;font-weight:500;color:var(--body)}
+.hours b{display:block;font:600 19px var(--serif);color:var(--ink);margin-bottom:4px}
+/* the conversation */
+.conv{background:var(--ink);color:#F5F3EF;position:relative;overflow:hidden;overflow:clip;min-height:470px;display:flex;flex-direction:column}
+.cv-bar{height:3px;background:rgba(245,243,239,.15)}.cv-bar i{display:block;height:100%;background:#E2C27F;width:25%;transition:width .6s var(--ease)}
+.cv-top{display:flex;justify-content:space-between;align-items:center;padding:16px 26px 0;font-size:14px;color:#B9B1A5;min-height:44px}
+.cv-top button{background:none;border:0;color:#F5F3EF;font-weight:500;padding:8px 0;transition:opacity .3s}
+.cv-track{display:flex;flex:1;transition:transform .7s var(--ease)}
+.cv-step{flex:0 0 100%;padding:16px 26px 30px;display:flex;flex-direction:column}
+.cv-step h2{margin:10px 0 22px;font:600 clamp(30px,3.4vw,44px)/1.06 var(--serif);font-variation-settings:'opsz' 18;letter-spacing:-.015em}
+.cv-step .chips{display:flex;flex-wrap:wrap;gap:10px}
+.cv-step .chip{border-color:rgba(245,243,239,.3);color:#F5F3EF;min-height:50px}
+.cv-step .chip[aria-pressed="true"]{background:#E2C27F;color:var(--ink);border-color:#E2C27F}
+.fld{width:100%;min-height:56px;padding:0 0 6px;border:0;border-bottom:1.5px solid rgba(245,243,239,.35);background:transparent;color:#F5F3EF;font:500 clamp(22px,2.4vw,28px) var(--serif);outline:none;transition:border-color .3s;border-radius:0}
+.fld:focus{border-color:#E2C27F}
+.fld::placeholder{color:rgba(245,243,239,.35)}
+textarea.fld{min-height:130px;padding-top:8px;resize:vertical;font-size:20px;line-height:1.45}
+.seg{display:flex;gap:8px;margin-bottom:18px}
+.cv-err{min-height:22px;margin-top:10px;color:#F0B9A0;font-size:14px;font-weight:500}
+.cv-next{margin-top:auto;padding-top:22px;display:flex;justify-content:flex-end}
+.cv-next .btn{background:#F5F3EF;color:var(--ink)}
+.done{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:30px;background:var(--ink);opacity:0;pointer-events:none;transition:opacity .6s}
+.conv.sent .done{opacity:1;pointer-events:auto}
+.done svg{width:70px;height:70px;margin-bottom:22px}
+.done circle,.done path{fill:none;stroke:#E2C27F;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.done circle{stroke-dasharray:190;stroke-dashoffset:190}.done path{stroke-dasharray:50;stroke-dashoffset:50}
+.conv.sent .done circle{transition:stroke-dashoffset 1s var(--ease) .2s;stroke-dashoffset:0}.conv.sent .done path{transition:stroke-dashoffset .6s var(--ease) 1s;stroke-dashoffset:0}
+.done h2{margin:0;font:600 clamp(30px,3.2vw,42px)/1.08 var(--serif)}
+.done p{color:#CFC8BC;font-size:17px;margin:12px 0 22px;max-width:36ch}
+.done button{background:none;border:1.5px solid rgba(245,243,239,.35);color:#F5F3EF;min-height:48px;padding:0 20px}
+/* questions */
+.faq{padding:clamp(70px,10vw,130px) 0;border-top:1px solid rgba(20,18,16,.1)}
+.faq-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(24px,5vw,70px)}
+@media (max-width:860px){.faq-grid{grid-template-columns:1fr}}
+.qa{border-bottom:1px solid rgba(20,18,16,.14)}
+.qa button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0;background:none;border:0;text-align:left;font:600 clamp(20px,1.9vw,25px)/1.25 var(--serif)}
+.qa .pl{position:relative;flex:0 0 22px;height:22px}
+.qa .pl::before,.qa .pl::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:var(--ink);transition:transform .5s var(--ease)}
+.qa .pl::after{transform:rotate(90deg)}
+.qa.on .pl::after{transform:rotate(0)}
+.qa .ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s var(--ease)}
+.qa.on .ans{grid-template-rows:1fr}
+.qa .ans>div{overflow:hidden}
+.qa .ans p{margin:0;padding:0 40px 24px 0;color:var(--body);font-size:17px;font-weight:500;max-width:60ch}
+
+</style>
+</head>
+<body data-page="talk">
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar solid" id="bar">
+  <div class="l"><button id="mOpen" aria-controls="menu" aria-expanded="false">Menu</button><a class="wide" href="shop.html">Shop</a><a class="wide" href="journal.html">The Journal</a></div>
+  <a href="index.html" aria-label="TEMVÉRA home"><img class="w" src="img/wordmark.webp" alt="TEMVÉRA" width="767" height="127"></a>
+  <div class="r"><a class="wide" href="shop.html#search">Search</a><button id="bagN" aria-controls="drawer">Bag (0)</button></div>
+</header>
+<main id="main">
+  <section class="phero wrap">
+    <h1 class="split">Talk to us.</h1>
+    <p class="lede rise">Ask about an order, a size, a gift, or anything else. A real person reads every message.</p>
+  </section>
+  <section class="wrap tk">
+    <div class="ways">
+      <a class="way rise" href="https://wa.me/2347057947137?text=Hello%20TEMV%C3%89RA%2C%20I%27m%20messaging%20from%20your%20website%20%28temvera.shop%29.%20I%27d%20like%20to%20ask%20about%3A%20" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.5-.3z"/></svg></span><span><b>Chat on WhatsApp</b><span>Quickest for short questions.</span></span><span class="go" aria-hidden="true">&rsaquo;</span></a>
+      <a class="way rise" href="mailto:info@temvera.shop?subject=Enquiry%20from%20temvera.shop&body=Hello%20TEMV%C3%89RA%2C%0A%0AI%20am%20writing%20from%20your%20website%20%28temvera.shop%29.%0A%0A"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3.5 6l8.5 7 8.5-7"/></svg></span><span><b>Email us</b><span>info@temvera.shop</span></span><span class="go" aria-hidden="true">&rsaquo;</span></a>
+      <a class="way rise" href="tel:+2347057947137"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg></span><span><b>Call us</b><span>+234 705 794 7137</span></span><span class="go" aria-hidden="true">&rsaquo;</span></a>
+      <div class="hours rise"><b>When we reply</b>Monday to Saturday, 9am to 6pm (WAT). Messages sent later are answered the next morning.</div>
+    </div>
+    <form class="conv rise" id="conv" novalidate aria-label="Write to us">
+      <div class="cv-bar"><i id="cvBar"></i></div>
+      <div class="cv-top"><button type="button" id="cvBack" style="opacity:0">Back</button><span id="cvPos">1 of 3</span></div>
+      <div class="cv-track" id="cvTrack">
+        <div class="cv-step"><h2>What is this about?</h2><div class="chips" id="topic"><button type="button" class="chip" aria-pressed="false">An order</button><button type="button" class="chip" aria-pressed="false">A gift</button><button type="button" class="chip" aria-pressed="false">Size or fit</button><button type="button" class="chip" aria-pressed="false">Something else</button></div><div class="cv-err" id="e0"></div></div>
+        <div class="cv-step"><h2>What should we call you?</h2><label class="sr" for="nm">Your name</label><input class="fld" id="nm" autocomplete="name" placeholder="Your name"><div class="cv-err" id="e1"></div><div class="cv-next"><button type="button" class="btn" data-next>Next</button></div></div>
+        <div class="cv-step"><h2 id="msgH">Tell us more.</h2><label class="sr" for="msg">Your message</label><textarea class="fld" id="msg" placeholder="Write as much or as little as you like"></textarea><div class="cv-err" id="e2"></div>
+          <div class="cv-next" style="gap:10px;flex-wrap:wrap"><button type="button" class="btn ghost" data-send="mail" style="color:#F5F3EF;border-color:rgba(245,243,239,.4)">Send by email</button><button type="button" class="btn" data-send="wa">Send on WhatsApp</button></div></div>
+      </div>
+      <div class="done" aria-live="polite"><svg viewBox="0 0 70 70" aria-hidden="true"><circle cx="35" cy="35" r="30"/><path d="M22 36l9 9 17-19"/></svg><h2 id="dnH">Thank you.</h2><p id="dnP"></p><button type="button" id="again">Write another</button></div>
+    </form>
+  </section>
+  <section class="faq">
+    <div class="wrap faq-grid">
+      <div><h2 class="h2 split">Before you ask.</h2><p class="lede rise">The questions we hear most, answered.</p></div>
+      <div id="faq"><div class="qa rise"><button aria-expanded="false"><span>Where do you deliver?</span><span class="pl" aria-hidden="true"></span></button><div class="ans" role="region"><div><p>Anywhere in Nigeria. You will see the delivery cost and the expected date at checkout, before you pay.</p></div></div></div><div class="qa rise"><button aria-expanded="false"><span>How long does delivery take?</span><span class="pl" aria-hidden="true"></span></button><div class="ans" role="region"><div><p>Most orders arrive within 1 to 5 working days, depending on where you are.</p></div></div></div><div class="qa rise"><button aria-expanded="false"><span>Can I return something?</span><span class="pl" aria-hidden="true"></span></button><div class="ans" role="region"><div><p>Yes. If it is unused and still in its packaging, tell us within 7 days of delivery and we will sort it out with you.</p></div></div></div><div class="qa rise"><button aria-expanded="false"><span>How can I pay?</span><span class="pl" aria-hidden="true"></span></button><div class="ans" role="region"><div><p>By card, bank transfer or USSD at checkout. Every payment is processed securely.</p></div></div></div><div class="qa rise"><button aria-expanded="false"><span>Do you wrap gifts?</span><span class="pl" aria-hidden="true"></span></button><div class="ans" role="region"><div><p>Yes. Choose gift wrapping at checkout, add your message, and we will write the note by hand.</p></div></div></div></div>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <nav aria-label="Footer"><a href="shop.html">Shop</a><a href="story.html">Our Story</a><a href="talk.html">Talk to Us</a><a href="journal.html">The Journal</a></nav>
+    <p class="open">Doors open Saturday 9 January 2027, 12 noon (WAT).</p>
+    <p class="open contact"><a class="lnk" href="https://wa.me/2347057947137?text=Hello%20TEMV%C3%89RA%2C%20I%27m%20messaging%20from%20your%20website%20%28temvera.shop%29.%20" target="_blank" rel="noopener">WhatsApp us</a><span aria-hidden="true">&nbsp;&nbsp;/&nbsp;&nbsp;</span><a class="lnk" href="tel:+2347057947137">+234 705 794 7137</a><span aria-hidden="true">&nbsp;&nbsp;/&nbsp;&nbsp;</span><a class="lnk" href="mailto:info@temvera.shop">info@temvera.shop</a></p>
+    <img class="bigw" id="bigw" src="img/wordmark.webp" alt="TEMVÉRA" width="767" height="127" loading="lazy">
+    <div class="fine"><span>&copy; 2027 TEMVÉRA, Nigeria.</span><span>Delivering across Nigeria</span></div>
+  </div>
+</footer>
+<nav class="menu" id="menu" aria-label="Menu" aria-hidden="true">
+  <button class="close" id="mClose">Close</button>
+  <a href="index.html">Home</a><a href="shop.html">Shop</a><a href="story.html">Our Story</a><a href="talk.html">Talk to Us</a><a href="journal.html">The Journal</a>
+  <p class="m-note">Doors open 9 January 2027, 12 noon.</p>
+</nav>
+<script src="products.js"></script>
+<script src="site.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const conv=$('#conv'),track=$('#cvTrack');let step=0,topic='';
+const WA='2347057947137',MAIL='info@temvera.shop';
+const go=i=>{step=i;track.style.transform=`translateX(${-i*100}%)`;$('#cvBar').style.width=((i+1)/3*100)+'%';$('#cvPos').textContent=`${i+1} of 3`;
+  $('#cvBack').style.opacity=i?1:0;$('#cvBack').tabIndex=i?0:-1;
+  $$('.cv-step').forEach((s,j)=>{s.inert=j!==i;});setTimeout(()=>{const f=$$('.cv-step')[i].querySelector('input,textarea');f&&f.focus({preventScroll:true});},450);};
+const err=(i,m)=>{$('#e'+i).textContent=m;if(m&&!TV.reduce)$$('.cv-step')[i].animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(0)'}],{duration:350});return !m;};
+const ok=i=>{if(i===0)return err(0,topic?'':'Pick one to continue.');if(i===1)return err(1,$('#nm').value.trim()?'':'Tell us your name.');return err(2,$('#msg').value.trim().length>3?'':'Write a few words so we know how to help.');};
+$('#topic').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;topic=b.textContent;$$('#topic .chip').forEach(c=>c.setAttribute('aria-pressed',String(c===b)));err(0,'');
+  $('#msgH').textContent={'An order':'What is happening with your order?','A gift':'Who is the gift for?','Size or fit':'Which piece, and what size do you usually wear?'}[topic]||'Tell us more.';
+  $('#msg').placeholder=topic==='An order'?'Your order number, and what you need':'Write as much or as little as you like';setTimeout(()=>go(1),300);});
+conv.addEventListener('click',e=>{if(e.target.closest('[data-next]')&&ok(step))go(step+1);const sb=e.target.closest('[data-send]');if(sb&&ok(2))send(sb.dataset.send);});
+conv.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();if(ok(step))go(step+1);}});
+conv.addEventListener('scroll',()=>{conv.scrollLeft=0;});
+conv.addEventListener('submit',e=>e.preventDefault());
+$('#cvBack').onclick=()=>step&&go(step-1);
+/* the message opens in WhatsApp or email, already written, and says it came from the website */
+function send(via){const name=$('#nm').value.trim(),msg=$('#msg').value.trim();
+  const text=`Hello TEMVÉRA, I'm writing from your website (temvera.shop).\n\nAbout: ${topic}\nName: ${name}\n\n${msg}`;
+  const url=via==='wa'?`https://wa.me/${WA}?text=${encodeURIComponent(text)}`:`mailto:${MAIL}?subject=${encodeURIComponent('Website enquiry: '+topic+' ('+name+')')}&body=${encodeURIComponent(text)}`;
+  window.open(url,via==='wa'?'_blank':'_self');
+  $('#dnH').textContent=`Thank you, ${name.split(' ')[0]}.`;$('#dnP').textContent=via==='wa'?'Your message is ready in WhatsApp. Press send there and we will reply soon.':'Your message is ready in your email app. Press send there and we will reply soon.';
+  conv.classList.add('sent');$('#again').focus();}
+$('#again').onclick=()=>{conv.reset();topic='';$$('#topic .chip').forEach(c=>c.setAttribute('aria-pressed','false'));conv.classList.remove('sent');go(0);};
+go(0);
+$$('.qa button').forEach(b=>b.onclick=()=>{const q=b.parentNode,on=!q.classList.contains('on');q.classList.toggle('on',on);b.setAttribute('aria-expanded',String(on));});
+}
+</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Where do you deliver?", "acceptedAnswer": {"@type": "Answer", "text": "Anywhere in Nigeria. You will see the delivery cost and the expected date at checkout, before you pay."}}, {"@type": "Question", "name": "How long does delivery take?", "acceptedAnswer": {"@type": "Answer", "text": "Most orders arrive within 1 to 5 working days, depending on where you are."}}, {"@type": "Question", "name": "Can I return something?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. If it is unused and still in its packaging, tell us within 7 days of delivery and we will sort it out with you."}}, {"@type": "Question", "name": "How can I pay?", "acceptedAnswer": {"@type": "Answer", "text": "By card, bank transfer or USSD at checkout. Every payment is processed securely."}}, {"@type": "Question", "name": "Do you wrap gifts?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Choose gift wrapping at checkout, add your message, and we will write the note by hand."}}]}</script>
+</body>
+</html>

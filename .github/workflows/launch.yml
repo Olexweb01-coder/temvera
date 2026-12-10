@@ -1,0 +1,48 @@
+# Moves the store from /shoppreview to the main address at launch.
+# Runs by itself at 12:00 noon Lagos time (11:00 UTC) on 9 January.
+# It can also be started by hand from the Actions tab ("Run workflow").
+name: Launch the store
+
+on:
+  schedule:
+    - cron: '0 11 9 1 *'
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type LAUNCH to move the store to the main address now'
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: launch
+  cancel-in-progress: false
+
+jobs:
+  launch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check it is time
+        id: gate
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            [ "${{ github.event.inputs.confirm }}" = "LAUNCH" ] && echo "go=yes" >> "$GITHUB_OUTPUT" || echo "go=no" >> "$GITHUB_OUTPUT"
+          elif [ "$(date -u +%Y)" = "2027" ]; then
+            echo "go=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=no" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Move the store to the main address
+        if: steps.gate.outputs.go == 'yes'
+        run: bash scripts/launch.sh
+      - name: Publish
+        if: steps.gate.outputs.go == 'yes'
+        run: |
+          git config user.name "temvera-launch"
+          git config user.email "info@temvera.shop"
+          git add -A
+          git diff --cached --quiet && { echo "Nothing to change (already launched)."; exit 0; }
+          git commit -m "Launch: move the store from public/shoppreview to the main address"
+          git push

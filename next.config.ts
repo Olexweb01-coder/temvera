@@ -1,4 +1,6 @@
 import type { NextConfig } from "next";
+import fs from "node:fs";
+import path from "node:path";
 
 const isDev = process.env.NODE_ENV !== "production";
 
@@ -20,8 +22,34 @@ const csp = [
   "upgrade-insecure-requests",
 ].join("; ");
 
+/* The store (plain pages in /public).
+   Before launch it lives in public/shoppreview and opens at /shoppreview.
+   At launch the launch job moves it into public (home page as public/home.html);
+   the next build then sends the main address to the store and old preview links to it. */
+const inPublic = (p: string) => fs.existsSync(path.join(process.cwd(), "public", p));
+const storeLive = inPublic("home.html");
+const storePreview = !storeLive && inPublic("shoppreview/shop.html");
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async redirects() {
+    if (storeLive) {
+      return [
+        { source: "/shoppreview", destination: "/", permanent: false },
+        { source: "/shoppreview/index.html", destination: "/", permanent: false },
+        { source: "/shoppreview/:path*", destination: "/:path*", permanent: false },
+      ];
+    }
+    if (storePreview) return [{ source: "/shoppreview", destination: "/shoppreview/index.html", permanent: false }];
+    return [];
+  },
+  async rewrites() {
+    return {
+      beforeFiles: storeLive ? [{ source: "/", destination: "/home.html" }] : [],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   async headers() {
     return [
       {
