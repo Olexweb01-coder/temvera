@@ -35,6 +35,29 @@ Then Deployments > Retry the latest deployment so the keys take effect.
 If the GitHub token ever expires, the shop keeps working; only Publish in the admin stops,
 and the admin says so. Make a new token and replace `GITHUB_TOKEN`.
 
+## 2b. The database for orders, enquiries, staff and alerts (free, never pauses)
+1. Cloudflare dashboard > Storage & Databases > D1 > Create database. Name: `temvera`. Create.
+2. Workers & Pages > temvera > Settings > Bindings > Add > D1 database.
+   Variable name: `DB` (capital letters). Database: `temvera`. Save.
+3. Deployments > top deployment > ... > Retry deployment.
+The tables are created by themselves the first time the admin opens.
+Free limits: 100,000 saves and 5 million reads a day, 500 MB. If ever exceeded, only the admin's
+records pause until midnight UTC; the shop and WhatsApp orders keep working.
+
+## 2c. Email alerts (optional, free up to 100 emails a day)
+Phone and computer alerts work without this.
+1. Sign up at resend.com. Domains > Add domain > `temvera.shop`. Add the DNS records it shows
+   (in Cloudflare: your domain > DNS). Wait until Resend shows the domain as Verified.
+2. Resend > API Keys > Create (Sending access). Copy it; don't paste it into any chat.
+3. Cloudflare > temvera > Settings > Variables and Secrets:
+   - Secret `RESEND_API_KEY` = the key
+   - Text `NOTIFY_FROM` = `TEMVÉRA <alerts@temvera.shop>`
+4. Retry the latest deployment. Then in the admin: Settings > "Send my email alerts to".
+
+## Staff logins
+The owner signs in with the email box empty and the ADMIN_PASSWORD. In the admin, Staff > Add staff
+creates up to 5 logins with chosen access and a temporary password (shown once).
+
 ## 3. Point temvera.shop to Cloudflare
 Custom domains > Set up a domain > temvera.shop (and www.temvera.shop). Follow Cloudflare's DNS steps
 at your domain registrar. When Cloudflare shows the domain as Active, the site runs from Cloudflare.
