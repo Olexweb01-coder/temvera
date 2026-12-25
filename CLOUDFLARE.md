@@ -44,15 +44,33 @@ The tables are created by themselves the first time the admin opens.
 Free limits: 100,000 saves and 5 million reads a day, 500 MB. If ever exceeded, only the admin's
 records pause until midnight UTC; the shop and WhatsApp orders keep working.
 
-## 2c. Email alerts (optional, free up to 100 emails a day)
-Phone and computer alerts work without this.
-1. Sign up at resend.com. Domains > Add domain > `temvera.shop`. Add the DNS records it shows
-   (in Cloudflare: your domain > DNS). Wait until Resend shows the domain as Verified.
+## 2c. Email alerts for your team (free, Cloudflare)
+Phone and computer alerts work without this. Do it after step 3, once temvera.shop runs on Cloudflare.
+1. Cloudflare > Compute > Email Service > Email Sending > onboard the domain `temvera.shop`
+   (Cloudflare adds the DNS records for you).
+2. Email Service > Email Routing > Destination addresses: add every address that should get alerts
+   (Deborah's, yours, each staff member's). Each one gets a confirmation email: click Verify.
+   Sending to verified addresses is free on every plan and has no daily limit.
+3. My Profile > API Tokens > Create token > Custom token. Permission: Account, Email Sending, Edit
+   (the permission that allows sending email). Account: yours. Create, and copy the token.
+4. temvera > Settings > Variables and Secrets:
+   - Text `CF_ACCOUNT_ID` = your Account ID (Workers & Pages overview, right-hand side)
+   - Secret `CF_EMAIL_TOKEN` = the token
+   - Text `ALERTS_FROM` = `TEMVÉRA <alerts@temvera.shop>`
+5. Retry the latest deployment. In the admin: Settings > choose which alerts come by email,
+   and (owner) "Send my email alerts to".
+
+## 2d. Emails to customers (Resend, free up to 100 a day)
+Checkout asks for an optional email. Customers who give it get a branded email when the order arrives
+and at each step you switch on (Settings > Emails to customers): confirmed, paid, on its way, delivered, cancelled.
+1. Sign up at resend.com. Domains > Add domain > `temvera.shop`. Add the DNS records it shows, wherever
+   temvera.shop's DNS is managed (Cloudflare after step 3). Wait for Verified.
 2. Resend > API Keys > Create (Sending access). Copy it; don't paste it into any chat.
-3. Cloudflare > temvera > Settings > Variables and Secrets:
+3. temvera > Settings > Variables and Secrets:
    - Secret `RESEND_API_KEY` = the key
-   - Text `NOTIFY_FROM` = `TEMVÉRA <alerts@temvera.shop>`
-4. Retry the latest deployment. Then in the admin: Settings > "Send my email alerts to".
+   - Text `ORDERS_FROM` = `TEMVÉRA <orders@temvera.shop>`
+4. Retry the latest deployment. In the admin: Settings > Emails to customers > Send sample.
+Replies from customers go to the store email set in Settings (info@temvera.shop).
 
 ## Staff logins
 The owner signs in with the email box empty and the ADMIN_PASSWORD. In the admin, Staff > Add staff
