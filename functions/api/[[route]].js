@@ -1,5 +1,5 @@
 // Every other admin and website endpoint under /api/.
-import { json, authed, can, sameSite, db, all, one, run, kvGet, kvSet, notify, now, actorName, hashPw, tempPassword, safeEqual, PERMS, mergePrefs, vapid, limited, liveData } from './_lib.js';
+import { json, authed, can, sameSite, db, all, one, run, kvGet, kvSet, notify, now, actorName, hashPw, tempPassword, safeEqual, PERMS, mergePrefs, vapid, limited, liveData, customerMail, customerMailReady, teamMailReady, CUSTOMER_MAIL_DEFAULT } from './_lib.js';
 
 const S = (v, n) => String(v ?? '').trim().slice(0, n);
 const naira = n => '\u20a6' + Number(n || 0).toLocaleString('en-NG');
@@ -41,8 +41,13 @@ export async function onRequest(context) {
         if (!o) return json({ error: 'Order not found.' }, 404);
         const st = body.status && STATUSES.includes(body.status) ? body.status : o.status;
         await run(D, 'UPDATE orders SET status=?,staff_note=?,updated=? WHERE id=?', st, body.staff_note != null ? S(body.staff_note, 1000) : o.staff_note, now(), o.id);
-        if (st !== o.status) await notify(env, context, D, { kind: 'status', title: `Order ${o.id}: ${st}`, detail: `${o.name}, ${naira(o.total)}. Marked ${st} by ${actorName(u)}.`, actor: actorName(u), ref: o.id });
-        return json({ ok: true });
+        let emailed = false, mailError = '';
+        if (st !== o.status) {
+          await notify(env, context, D, { kind: 'status', title: `Order ${o.id}: ${st}`, detail: `${o.name}, ${naira(o.total)}. Marked ${st} by ${actorName(u)}.`, actor: actorName(u), ref: o.id });
+          const cm = { ...CUSTOMER_MAIL_DEFAULT, ...(await kvGet(D, 'customer_mail', {})) };
+          if (o.email && !o.test && cm[st]) { try { emailed = await customerMail(env, o, st, (await liveData(request, env).catch(() => ({ settings: {} }))).settings); } catch (e) { mailError = e.message; } }
+        }
+        return json({ ok: true, emailed, mailError });
       }
       const where = [], a = [];
       if (q.get('status')) { where.push('status=?'); a.push(q.get('status')); }
@@ -76,6 +81,17 @@ export async function onRequest(context) {
         return new Response(csv, { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="temvera-subscribers.csv"', 'cache-control': 'no-store' } });
       }
       return json({ subscribers: rows });
+    }
+    if (route === 'mail') {
+      if (!can(u, 'store')) return json({ error: 'You do not have access to this.' }, 403);
+      if (m === 'POST' && body.action === 'save') { const c = {}; for (const k of Object.keys(CUSTOMER_MAIL_DEFAULT)) c[k] = body.customer && body.customer[k] ? 1 : 0; await kvSet(D, 'customer_mail', c); return json({ ok: true }); }
+      if (m === 'POST' && body.action === 'test') {
+        const to = S(body.to, 200); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) return json({ error: 'Enter a valid email.' }, 400);
+        const sample = { id: 'TV-000000-TEST', name: 'Test Customer', email: to, state: 'Lagos', address: '12 Example Street, Lekki', items: [{ name: 'Signature eau de parfum', q: 1, price: 38500 }], subtotal: 38500, discount: 3850, code: 'TEMVERA10', delivery: 3000, total: 37650 };
+        await customerMail(env, sample, ['received', 'confirmed', 'paid', 'shipped', 'delivered', 'cancelled'].includes(body.kind) ? body.kind : 'received', (await liveData(request, env).catch(() => ({ settings: {} }))).settings);
+        return json({ ok: true });
+      }
+      return json({ customer: { ...CUSTOMER_MAIL_DEFAULT, ...(await kvGet(D, 'customer_mail', {})) }, customerReady: customerMailReady(env), teamReady: teamMailReady(env), teamVia: env.CF_ACCOUNT_ID && env.CF_EMAIL_TOKEN ? 'cloudflare' : (teamMailReady(env) ? 'resend' : '') });
     }
     if (route === 'staff') {
       if (u.role !== 'owner') return json({ error: 'Only the owner manages staff.' }, 403);
@@ -122,7 +138,7 @@ async function me(ctx, D, u, b) {
     return json({ ok: true });
   }
   const prefs = u.role === 'owner' ? mergePrefs(await kvGet(D, 'owner_prefs')) : mergePrefs(JSON.parse((await one(D, 'SELECT prefs FROM staff WHERE id=?', u.id))?.prefs || 'null'));
-  return json({ user: u, prefs, emailReady: !!(env.RESEND_API_KEY && env.NOTIFY_FROM) });
+  return json({ user: u, prefs, emailReady: teamMailReady(env), teamVia: env.CF_ACCOUNT_ID && env.CF_EMAIL_TOKEN ? 'cloudflare' : 'resend' });
 }
 
 // ---------------- staff (owner only, up to 5) ----------------
@@ -195,7 +211,7 @@ async function publicOrder(context, D) {
     return p ? { id: p.id, name: p.name, size: S(it.size, 20), q, price: p.price } : null;
   }).filter(Boolean);
   if (!items.length) return json({ error: 'The bag is empty.' }, 400);
-  const name = S(b.name, 80), phone = S(b.phone, 30), state = S(b.state, 40), address = S(b.address, 400);
+  const name = S(b.name, 80), phone = S(b.phone, 30), state = S(b.state, 40), address = S(b.address, 400), email = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(S(b.email, 200)) ? S(b.email, 200).toLowerCase() : '';
   if (!name || phone.replace(/\D/g, '').length < 10 || !state || !address) return json({ error: 'Missing details.' }, 400);
   const st = data.settings, t = now(), sub = items.reduce((a, i) => a + i.price * i.q, 0);
   const code = (st.codes || []).find(c => c.on && c.code === S(b.code, 20).toUpperCase() && t >= Date.parse(c.from) && t < Date.parse(c.until));
@@ -203,9 +219,11 @@ async function publicOrder(context, D) {
   const fee = st.delivery ? st.delivery[state] : null, wrap = b.wrap ? (+st.giftWrapFee || 0) : 0;
   const total = sub - discount + (Number.isInteger(fee) ? fee : 0) + wrap;
   const test = b.test ? 1 : 0;
-  await run(D, 'INSERT INTO orders(id,created,updated,status,name,phone,state,address,items,subtotal,discount,code,delivery,wrap,total,note,extra,staff_note,test) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
-    b.id, t, t, 'new', name, phone, state, address, JSON.stringify(items), sub, discount, code ? code.code : '', Number.isInteger(fee) ? fee : null, b.wrap ? 1 : 0, total, S(b.note, 300), S(b.extra, 600), '', test);
+  await run(D, 'INSERT INTO orders(id,created,updated,status,name,phone,state,address,items,subtotal,discount,code,delivery,wrap,total,note,extra,staff_note,test,email) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+    b.id, t, t, 'new', name, phone, state, address, JSON.stringify(items), sub, discount, code ? code.code : '', Number.isInteger(fee) ? fee : null, b.wrap ? 1 : 0, total, S(b.note, 300), S(b.extra, 600), '', test, email);
   await notify(env, context, D, { kind: 'order', title: `${test ? 'Test order' : 'New order'} ${b.id}: ${naira(total)}`, detail: `${name} (${state}), ${items.reduce((a, i) => a + i.q, 0)} item(s): ${items.map(i => `${i.q} × ${i.name}`).join(', ')}.${Number.isInteger(fee) ? '' : ' Delivery fee to confirm.'}`, actor: 'Website', ref: b.id });
+  const cm = { ...CUSTOMER_MAIL_DEFAULT, ...(await kvGet(D, 'customer_mail', {})) };
+  if (email && cm.received) { const job = customerMail(env, { id: b.id, name, email, state, address, items, subtotal: sub, discount, code: code ? code.code : '', delivery: Number.isInteger(fee) ? fee : null, total }, 'received', st).catch(e => console.log('customer mail', e.message)); if (context.waitUntil) context.waitUntil(job); else await job; }
   return json({ ok: true });
 }
 async function publicEnquiry(context, D) {

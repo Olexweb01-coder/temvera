@@ -1,7 +1,8 @@
 // Shared helpers for the TEMVÉRA admin API (Cloudflare Pages Functions).
 // Secrets live in Cloudflare settings, never in the code:
 //   ADMIN_PASSWORD (owner sign-in), SESSION_SECRET, GITHUB_TOKEN, GITHUB_REPO, GITHUB_BRANCH
-//   optional for email alerts: RESEND_API_KEY, NOTIFY_FROM (e.g. "TEMVÉRA <alerts@temvera.shop>")
+//   team email alerts (free, Cloudflare, verified addresses only): CF_ACCOUNT_ID, CF_EMAIL_TOKEN, ALERTS_FROM
+//   customer emails (Resend free plan): RESEND_API_KEY, ORDERS_FROM (e.g. "TEMVÉRA <orders@temvera.shop>")
 // Database: a Cloudflare D1 database bound to this project with the name DB.
 const enc = new TextEncoder();
 export const json = (obj, status = 200, headers = {}) =>
@@ -49,7 +50,7 @@ const SCHEMA = [
 let ready = false;
 export async function db(env) {
   if (!env.DB) throw new Error('The database is not connected yet: in Cloudflare, add a D1 binding named DB to this project.');
-  if (!ready) { await env.DB.batch(SCHEMA.map(s => env.DB.prepare(s))); ready = true; }
+  if (!ready) { await env.DB.batch(SCHEMA.map(s => env.DB.prepare(s))); try { await env.DB.prepare('ALTER TABLE orders ADD COLUMN email TEXT').run(); } catch { } ready = true; }
   return env.DB;
 }
 export const all = async (D, sql, ...a) => (await D.prepare(sql).bind(...a).all()).results || [];
@@ -127,16 +128,55 @@ export async function notify(env, ctx, D, a) {
         await Promise.all(subs.map(s => sendPush(env, D, s.endpoint)));
       }
       const mailTo = [...new Set(ppl.filter(p => p.prefs.email[a.kind] && p.email).map(p => p.email))];
-      if (mailTo.length && env.RESEND_API_KEY && env.NOTIFY_FROM) await sendMail(env, mailTo, a.title, a.detail);
+      if (mailTo.length && teamMailReady(env)) await sendMail(env, mailTo, a.title, a.detail);
     } catch (e) { console.log('alert failed', e && e.message); }
   })();
   if (ctx && ctx.waitUntil) ctx.waitUntil(job); else await job;
   return res;
 }
+export const teamMailReady = env => !!((env.CF_ACCOUNT_ID && env.CF_EMAIL_TOKEN) || (env.RESEND_API_KEY && (env.ORDERS_FROM || env.NOTIFY_FROM)));
+export const customerMailReady = env => !!(env.RESEND_API_KEY && (env.ORDERS_FROM || env.NOTIFY_FROM));
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const shell = (inner, foot) => `<!DOCTYPE html><html><body style="margin:0;background:#efe8dc"><div style="max-width:560px;margin:0 auto;padding:28px 16px"><div style="background:#14110d;border-radius:18px 18px 0 0;padding:22px 28px;text-align:center"><span style="font:600 20px Georgia,serif;letter-spacing:.38em;color:#e2c27f">TEMVÉRA</span></div><div style="background:#f7f2ea;border-radius:0 0 18px 18px;padding:28px;color:#14110d;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55">${inner}</div><p style="text-align:center;font:12px Arial,sans-serif;color:#8a7f6e;margin:16px 0 0">${foot}</p></div></body></html>`;
+// Alerts for the team. Cloudflare sends free to the verified addresses in your account.
 async function sendMail(env, to, subject, detail) {
-  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  const html = `<div style="font-family:Georgia,serif;max-width:520px;margin:auto;padding:24px;background:#f7f2ea;color:#14110d"><p style="letter-spacing:.3em;color:#8a6a35;margin:0 0 18px">TEMVÉRA</p><h2 style="margin:0 0 10px;font-weight:600">${esc(subject)}</h2><p style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;white-space:pre-line">${esc(detail || '')}</p><p style="font-family:Arial,sans-serif;font-size:13px;color:#6f665a;margin-top:24px">Open the admin: <a href="https://temvera.shop/admin/">temvera.shop/admin</a></p></div>`;
-  await fetch('https://api.resend.com/emails', { method: 'POST', headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' }, body: JSON.stringify({ from: env.NOTIFY_FROM, to, subject: 'TEMVÉRA: ' + subject, html }) });
+  const html = shell(`<h2 style="font:600 22px Georgia,serif;margin:0 0 12px">${esc(subject)}</h2><p style="white-space:pre-line;margin:0">${esc(detail || '')}</p><p style="margin:22px 0 0"><a href="https://temvera.shop/admin/" style="display:inline-block;background:#14110d;color:#f4ead8;text-decoration:none;padding:11px 20px;border-radius:999px;font-weight:600">Open the Store Manager</a></p>`, 'You get this because alerts are on in the TEMVÉRA Store Manager (Settings).');
+  if (env.CF_ACCOUNT_ID && env.CF_EMAIL_TOKEN) {
+    for (const addr of to) {
+      const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${env.CF_ACCOUNT_ID}/email/sending/send`, { method: 'POST', headers: { authorization: `Bearer ${env.CF_EMAIL_TOKEN}`, 'content-type': 'application/json' }, body: JSON.stringify({ from: env.ALERTS_FROM || 'TEMVÉRA <alerts@temvera.shop>', to: addr, subject: 'TEMVÉRA: ' + subject, html, text: subject + '\n\n' + (detail || '') + '\n\nhttps://temvera.shop/admin/' }) });
+      if (!r.ok) console.log('team mail failed', r.status, (await r.text()).slice(0, 200));
+    }
+    return;
+  }
+  await resend(env, to, 'TEMVÉRA: ' + subject, html);
+}
+async function resend(env, to, subject, html, replyTo) {
+  const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' }, body: JSON.stringify({ from: env.ORDERS_FROM || env.NOTIFY_FROM, to, subject, html, ...(replyTo ? { reply_to: replyTo } : {}) }) });
+  if (!r.ok) throw new Error('Email not sent (' + r.status + '): ' + (await r.text()).slice(0, 160));
+}
+// ---------- emails to customers (Resend) ----------
+export const CUSTOMER_MAIL_DEFAULT = { received: 1, confirmed: 1, paid: 1, shipped: 1, delivered: 1, cancelled: 1 };
+const MSG = {
+  received: ['We have your order', 'Thank you for shopping with TEMVÉRA. We have your order and will confirm it with you on WhatsApp shortly, with the delivery date and how to pay.'],
+  confirmed: ['Your order is confirmed', 'Good news: your order is confirmed. We are getting it ready for you.'],
+  paid: ['Payment received', 'Thank you, we have received your payment. Your pieces are being prepared with care.'],
+  shipped: ['Your order is on its way', 'Your order has left the house and is on its way to you.'],
+  delivered: ['Delivered. Enjoy.', 'Your order has been delivered. We hope every piece brings you joy. If anything is not right, reply to this email or message us on WhatsApp.'],
+  cancelled: ['Your order was cancelled', 'Your order has been cancelled. If this is unexpected, reply to this email or message us on WhatsApp and we will sort it out.'],
+};
+export async function customerMail(env, o, kind, settings) {
+  if (!o.email || !customerMailReady(env) || !MSG[kind]) return false;
+  const [title, body] = MSG[kind], items = typeof o.items === 'string' ? JSON.parse(o.items || '[]') : o.items || [];
+  const n = v => '₦' + Number(v || 0).toLocaleString('en-NG'), wa = (settings && settings.whatsapp) || '2347057947137';
+  const rows = items.map(i => `<tr><td style="padding:8px 0;border-bottom:1px solid #e4dccd">${i.q} × ${esc(i.name)}${i.size ? ` <span style="color:#8a7f6e">(size ${esc(i.size)})</span>` : ''}</td><td style="padding:8px 0;border-bottom:1px solid #e4dccd;text-align:right;white-space:nowrap">${n(i.price * i.q)}</td></tr>`).join('');
+  const sum = `<table style="width:100%;border-collapse:collapse;font-size:14px;margin:16px 0">${rows}
+   <tr><td style="padding:6px 0">Subtotal</td><td style="text-align:right">${n(o.subtotal)}</td></tr>${o.discount ? `<tr><td style="padding:6px 0">${esc(o.code)}</td><td style="text-align:right">−${n(o.discount)}</td></tr>` : ''}
+   <tr><td style="padding:6px 0">Delivery to ${esc(o.state)}</td><td style="text-align:right">${o.delivery == null ? 'to confirm' : o.delivery ? n(o.delivery) : 'Free'}</td></tr>
+   <tr><td style="padding:10px 0;font-weight:700;font-size:16px;border-top:2px solid #14110d">Total</td><td style="text-align:right;font-weight:700;font-size:16px;border-top:2px solid #14110d">${n(o.total)}${o.delivery == null ? ' + delivery' : ''}</td></tr></table>`;
+  const html = shell(`<p style="margin:0 0 6px;color:#8a6a35;font-size:12px;letter-spacing:.18em;font-weight:700">ORDER ${esc(o.id)}</p><h2 style="font:600 26px Georgia,serif;margin:0 0 12px">${title}</h2><p style="margin:0">Hello ${esc(String(o.name).split(' ')[0])},</p><p>${body}</p>${sum}<p style="margin:0;color:#6f665a;font-size:14px">Delivering to: ${esc(o.address)}, ${esc(o.state)}</p><p style="margin:22px 0 0"><a href="https://wa.me/${wa}?text=${encodeURIComponent('Hello TEMVÉRA, about my order ' + o.id + ': ')}" style="display:inline-block;background:#14110d;color:#f4ead8;text-decoration:none;padding:11px 20px;border-radius:999px;font-weight:600">Message us on WhatsApp</a></p>`,
+    'TEMVÉRA · temvera.shop · You get this email because you gave it at checkout.');
+  await resend(env, [o.email], `${title}: order ${o.id}`, html, (settings && settings.email) || 'info@temvera.shop');
+  return true;
 }
 // Web Push without a message body: the phone wakes the admin app, which then reads the latest alert itself.
 export async function vapid(D) {
