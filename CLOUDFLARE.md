@@ -15,6 +15,8 @@ You do every step yourself. Never paste a password or key into a chat.
    - Build output directory: `dist`
    - Environment variable: `NODE_VERSION` = `20`
 4. Save and deploy. You get a test address like temvera.pages.dev. Check the countdown, /shoppreview/ and /admin/ there.
+   The countdown there is built from the same files as the Next.js one (lib/site.ts, lib/countdown-markup.ts,
+   lib/countdown.js, app/globals.css), so edit those as before; both versions follow.
 
 The build stops on purpose (and nothing is published) if the countdown page or the store is missing,
 if a file is over 25 MiB, or if the site nears Cloudflare's 20,000-file limit.
@@ -46,7 +48,7 @@ and the shop shows the changes in about 2 minutes. Free plan: 500 publishes a mo
 
 ## 5. Launch day (Saturday 9 January 2027, 12 noon Lagos)
 - The scheduled job in .github/workflows/launch.yml moves the store to the main address at 11:00 UTC.
-- Visitors on the countdown at noon go straight to the premiere, even if GitHub starts the job late (added when the countdown page is converted).
+- Visitors on the countdown at noon go straight to the premiere, even if GitHub starts the job late.
 - All of 9 January: each visitor's first visit plays the premiere in full (no pause, skip or scrub), then the store opens.
 - From 10 January until the date set in Admin > Settings: the home page offers "Watch the launch film" (skippable).
 - TEMVERA10 (10% off) works from launch until the end of 31 January. Manage it in Admin > Codes.
