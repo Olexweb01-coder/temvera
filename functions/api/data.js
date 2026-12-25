@@ -1,7 +1,11 @@
-import { json, authed, gh, storeBase, b64ToText, parseData } from './_lib.js';
+import { json, authed, can, gh, storeBase, b64ToText, parseData } from './_lib.js';
+const EDIT = ['products', 'stock', 'codes', 'delivery', 'popups', 'photos', 'store'];
 // Returns the store's current data and the list of photos, straight from GitHub.
 export async function onRequestGet({ request, env }) {
-  if (!(await authed(request, env))) return json({ error: 'Please sign in.' }, 401);
+  const u = await authed(request, env);
+  if (!u) return json({ error: 'Please sign in.' }, 401);
+  if (u.mustChange) return json({ error: 'Please set your own password first.' }, 403);
+  if (!EDIT.some(p => can(u, p))) return json({ error: 'You do not have access to the store details.' }, 403);
   try {
     const g = gh(env), base = await storeBase(g);
     const ref = await g.call(`/git/ref/heads/${g.branch}`);

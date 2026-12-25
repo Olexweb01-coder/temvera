@@ -1,14 +1,19 @@
-// Shared helpers for the admin API (Cloudflare Pages Functions).
-// Secrets come from Cloudflare environment variables, never from the code:
-//   ADMIN_PASSWORD, SESSION_SECRET, GITHUB_TOKEN, GITHUB_REPO (owner/name), GITHUB_BRANCH (default main)
+// Shared helpers for the TEMVÉRA admin API (Cloudflare Pages Functions).
+// Secrets live in Cloudflare settings, never in the code:
+//   ADMIN_PASSWORD (owner sign-in), SESSION_SECRET, GITHUB_TOKEN, GITHUB_REPO, GITHUB_BRANCH
+//   optional for email alerts: RESEND_API_KEY, NOTIFY_FROM (e.g. "TEMVÉRA <alerts@temvera.shop>")
+// Database: a Cloudflare D1 database bound to this project with the name DB.
 const enc = new TextEncoder();
 export const json = (obj, status = 200, headers = {}) =>
   new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers } });
+export const now = () => Date.now();
 
-const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 async function hmac(secret, msg) {
   const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  return b64url(await crypto.subtle.sign('HMAC', key, enc.encode(msg)));
+  return b64u(await crypto.subtle.sign('HMAC', key, enc.encode(msg)));
 }
 export function safeEqual(a, b) {
   a = String(a); b = String(b);
@@ -23,23 +28,138 @@ export function configProblem(env) {
   if (String(env.SESSION_SECRET).length < 24) return 'SESSION_SECRET must be at least 24 characters.';
   return null;
 }
-export async function makeSession(env) {
-  const exp = Date.now() + 12 * 3600 * 1000;
-  return `${exp}.${await hmac(env.SESSION_SECRET, 'tva.' + exp)}`;
+
+// ---------- permissions ----------
+export const PERMS = ['orders', 'customers', 'enquiries', 'subscribers', 'products', 'stock', 'codes', 'delivery', 'popups', 'photos', 'store', 'activity'];
+export const can = (u, p) => !!u && (u.role === 'owner' || (u.perms || []).includes(p));
+
+// ---------- database ----------
+const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS staff(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT,email TEXT UNIQUE,salt TEXT,hash TEXT,perms TEXT,must_change INTEGER DEFAULT 0,active INTEGER DEFAULT 1,pwv INTEGER DEFAULT 1,prefs TEXT,created INTEGER,last_login INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY,created INTEGER,updated INTEGER,status TEXT,name TEXT,phone TEXT,state TEXT,address TEXT,items TEXT,subtotal INTEGER,discount INTEGER,code TEXT,delivery INTEGER,wrap INTEGER,total INTEGER,note TEXT,extra TEXT,staff_note TEXT,test INTEGER DEFAULT 0)`,
+  `CREATE INDEX IF NOT EXISTS orders_created ON orders(created)`,
+  `CREATE TABLE IF NOT EXISTS enquiries(id INTEGER PRIMARY KEY AUTOINCREMENT,created INTEGER,status TEXT,topic TEXT,name TEXT,contact TEXT,message TEXT,via TEXT,staff_note TEXT)`,
+  `CREATE TABLE IF NOT EXISTS subscribers(id INTEGER PRIMARY KEY AUTOINCREMENT,created INTEGER,contact TEXT UNIQUE,kind TEXT,name TEXT,source TEXT)`,
+  `CREATE TABLE IF NOT EXISTS activity(id INTEGER PRIMARY KEY AUTOINCREMENT,created INTEGER,kind TEXT,title TEXT,detail TEXT,actor TEXT,ref TEXT)`,
+  `CREATE TABLE IF NOT EXISTS seen(staff INTEGER PRIMARY KEY,last INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS push(endpoint TEXT PRIMARY KEY,staff INTEGER,created INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY,v TEXT)`,
+  `CREATE TABLE IF NOT EXISTS hits(ip TEXT,kind TEXT,t INTEGER)`,
+];
+let ready = false;
+export async function db(env) {
+  if (!env.DB) throw new Error('The database is not connected yet: in Cloudflare, add a D1 binding named DB to this project.');
+  if (!ready) { await env.DB.batch(SCHEMA.map(s => env.DB.prepare(s))); ready = true; }
+  return env.DB;
 }
+export const all = async (D, sql, ...a) => (await D.prepare(sql).bind(...a).all()).results || [];
+export const one = (D, sql, ...a) => D.prepare(sql).bind(...a).first();
+export const run = (D, sql, ...a) => D.prepare(sql).bind(...a).run();
+export async function kvGet(D, k, dflt = null) { const r = await one(D, 'SELECT v FROM kv WHERE k=?', k); return r ? JSON.parse(r.v) : dflt; }
+export const kvSet = (D, k, v) => run(D, 'INSERT INTO kv(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v', k, JSON.stringify(v));
+
+// ---------- passwords (PBKDF2, salted) ----------
+export async function hashPw(pw, saltHex) {
+  const salt = saltHex ? Uint8Array.from(saltHex.match(/../g), h => parseInt(h, 16)) : crypto.getRandomValues(new Uint8Array(16));
+  const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 10000 }, key, 256);
+  return { salt: hex(salt), hash: hex(bits) };
+}
+export function tempPassword() {
+  const A = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint8Array(12));
+  return [...r].map(x => A[x % A.length]).join('').replace(/(.{4})(?!$)/g, '$1-');
+}
+
+// ---------- sessions ----------
+const ownerPwv = async env => (await hmac(env.SESSION_SECRET, 'owner.' + env.ADMIN_PASSWORD)).slice(0, 10);
+export async function makeSession(env, id, pwv) {
+  const exp = now() + 12 * 3600 * 1000, body = `${exp}.${id}.${pwv}`;
+  return `${body}.${await hmac(env.SESSION_SECRET, 'tva.' + body)}`;
+}
+export const ownerSession = async env => makeSession(env, 0, await ownerPwv(env));
 export const cookie = (v, maxAge) => `tva=${v}; Path=/api; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
 export async function authed(request, env) {
-  if (configProblem(env)) return false;
+  if (configProblem(env)) return null;
   const m = (request.headers.get('cookie') || '').match(/(?:^|;\s*)tva=([^;]+)/);
-  if (!m) return false;
-  const [exp, sig] = m[1].split('.');
-  if (!exp || !sig || Date.now() > +exp) return false;
-  return safeEqual(sig, await hmac(env.SESSION_SECRET, 'tva.' + exp));
+  if (!m) return null;
+  const parts = m[1].split('.');
+  if (parts.length !== 4) return null;
+  const [exp, id, pwv, sig] = parts;
+  if (now() > +exp || !safeEqual(sig, await hmac(env.SESSION_SECRET, `tva.${exp}.${id}.${pwv}`))) return null;
+  if (id === '0') return safeEqual(pwv, await ownerPwv(env)) ? { id: 0, name: 'Owner', email: '', role: 'owner', perms: PERMS } : null;
+  if (!env.DB) return null;
+  const D = await db(env), s = await one(D, 'SELECT * FROM staff WHERE id=?', +id);
+  if (!s || !s.active || String(s.pwv) !== pwv) return null;
+  return { id: s.id, name: s.name, email: s.email, role: 'staff', perms: JSON.parse(s.perms || '[]'), mustChange: !!s.must_change };
 }
-// Writes must come from the admin page itself (custom header can't be sent cross-site without permission).
+// Writes must come from the admin page itself (a custom header can't be sent cross-site without permission).
 export const sameSite = request => request.headers.get('x-tv') === '1';
+export const actorName = u => (u ? (u.role === 'owner' ? 'Owner' : u.name) : 'Website');
 
-// ---- GitHub ----
+// ---------- abuse limits for the public endpoints ----------
+export async function limited(request, env, D, kind, max) {
+  const ip = (await hmac(env.SESSION_SECRET, request.headers.get('cf-connecting-ip') || 'x')).slice(0, 16), t = now();
+  const r = await one(D, 'SELECT COUNT(*) AS n FROM hits WHERE ip=? AND kind=? AND t>?', ip, kind, t - 600000);
+  if (r && r.n >= max) return true;
+  await run(D, 'INSERT INTO hits(ip,kind,t) VALUES(?,?,?)', ip, kind, t);
+  if (Math.random() < 0.05) await run(D, 'DELETE FROM hits WHERE t<?', t - 86400000);
+  return false;
+}
+
+// ---------- alerts: activity feed, push, email ----------
+const KIND_PERM = { order: 'orders', status: 'orders', enquiry: 'enquiries', subscriber: 'subscribers', stock: 'stock', publish: 'products', staff: null };
+export const DEFAULT_PREFS = { sound: 1, push: { order: 1, enquiry: 1, subscriber: 1, stock: 1, publish: 1, staff: 1, status: 0 }, email: { order: 1, enquiry: 1, subscriber: 0, stock: 1, publish: 0, staff: 1, status: 0 }, alertEmail: '' };
+export const mergePrefs = p => { const d = JSON.parse(JSON.stringify(DEFAULT_PREFS)); if (p) { d.sound = p.sound ?? d.sound; Object.assign(d.push, p.push || {}); Object.assign(d.email, p.email || {}); d.alertEmail = p.alertEmail || ''; } return d; };
+async function people(D) {
+  const owner = { id: 0, role: 'owner', perms: PERMS, prefs: mergePrefs(await kvGet(D, 'owner_prefs')) };
+  owner.email = owner.prefs.alertEmail;
+  const staff = (await all(D, 'SELECT id,email,perms,prefs FROM staff WHERE active=1')).map(s => ({ id: s.id, role: 'staff', email: s.email, perms: JSON.parse(s.perms || '[]'), prefs: mergePrefs(s.prefs ? JSON.parse(s.prefs) : null) }));
+  return [owner, ...staff];
+}
+export async function notify(env, ctx, D, a) {
+  const res = await run(D, 'INSERT INTO activity(created,kind,title,detail,actor,ref) VALUES(?,?,?,?,?,?)', now(), a.kind, a.title, a.detail || '', a.actor || '', a.ref || '');
+  const job = (async () => {
+    try {
+      const ppl = (await people(D)).filter(p => KIND_PERM[a.kind] === null ? p.role === 'owner' : can(p, KIND_PERM[a.kind] || 'activity'));
+      const pushTo = ppl.filter(p => p.prefs.push[a.kind]).map(p => p.id);
+      if (pushTo.length) {
+        const subs = await all(D, `SELECT endpoint FROM push WHERE staff IN (${pushTo.map(() => '?').join(',')})`, ...pushTo);
+        await Promise.all(subs.map(s => sendPush(env, D, s.endpoint)));
+      }
+      const mailTo = [...new Set(ppl.filter(p => p.prefs.email[a.kind] && p.email).map(p => p.email))];
+      if (mailTo.length && env.RESEND_API_KEY && env.NOTIFY_FROM) await sendMail(env, mailTo, a.title, a.detail);
+    } catch (e) { console.log('alert failed', e && e.message); }
+  })();
+  if (ctx && ctx.waitUntil) ctx.waitUntil(job); else await job;
+  return res;
+}
+async function sendMail(env, to, subject, detail) {
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const html = `<div style="font-family:Georgia,serif;max-width:520px;margin:auto;padding:24px;background:#f7f2ea;color:#14110d"><p style="letter-spacing:.3em;color:#8a6a35;margin:0 0 18px">TEMVÉRA</p><h2 style="margin:0 0 10px;font-weight:600">${esc(subject)}</h2><p style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;white-space:pre-line">${esc(detail || '')}</p><p style="font-family:Arial,sans-serif;font-size:13px;color:#6f665a;margin-top:24px">Open the admin: <a href="https://temvera.shop/admin/">temvera.shop/admin</a></p></div>`;
+  await fetch('https://api.resend.com/emails', { method: 'POST', headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' }, body: JSON.stringify({ from: env.NOTIFY_FROM, to, subject: 'TEMVÉRA: ' + subject, html }) });
+}
+// Web Push without a message body: the phone wakes the admin app, which then reads the latest alert itself.
+export async function vapid(D) {
+  let v = await kvGet(D, 'vapid');
+  if (!v) {
+    const k = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+    v = { pub: b64u(await crypto.subtle.exportKey('raw', k.publicKey)), priv: await crypto.subtle.exportKey('jwk', k.privateKey) };
+    await kvSet(D, 'vapid', v);
+  }
+  return v;
+}
+async function sendPush(env, D, endpoint) {
+  const v = await vapid(D), aud = new URL(endpoint).origin;
+  const head = b64u(enc.encode(JSON.stringify({ typ: 'JWT', alg: 'ES256' })));
+  const body = b64u(enc.encode(JSON.stringify({ aud, exp: Math.floor(now() / 1000) + 12 * 3600, sub: 'mailto:info@temvera.shop' })));
+  const key = await crypto.subtle.importKey('jwk', v.priv, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const sig = b64u(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, enc.encode(`${head}.${body}`)));
+  const r = await fetch(endpoint, { method: 'POST', headers: { authorization: `vapid t=${head}.${body}.${sig}, k=${v.pub}`, ttl: '86400', urgency: 'high', 'content-length': '0' } });
+  if (r.status === 404 || r.status === 410) await run(D, 'DELETE FROM push WHERE endpoint=?', endpoint);
+}
+export { unb64u };
+
+// ---------- GitHub ----------
 export function gh(env) {
   const repo = env.GITHUB_REPO, branch = env.GITHUB_BRANCH || 'main';
   const call = async (path, opts = {}) => {
@@ -62,14 +182,27 @@ export async function storeBase(g) {
 }
 export const b64ToText = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\n/g, '')), c => c.charCodeAt(0)));
 
-// ---- products.js: the one data file the storefront reads ----
+// ---------- products.js: the one data file the storefront reads ----------
 export function parseData(js) {
   const get = name => {
     const line = js.split('\n').find(l => l.startsWith(`window.${name}=`));
     if (!line) throw new Error(`products.js has no ${name} line`);
     return JSON.parse(line.slice(name.length + 8).replace(/;\s*$/, ''));
   };
-  return { rooms: get('TV_ROOMS'), all: get('TV_ALL'), settings: get('TV_SETTINGS') };
+  const d = { rooms: get('TV_ROOMS'), all: get('TV_ALL'), settings: get('TV_SETTINGS') };
+  if (!Array.isArray(d.settings.popups)) d.settings.popups = [];
+  if (d.settings.lowStock == null) d.settings.lowStock = 2;
+  return d;
+}
+// The live site's own products.js (used to price orders on the server, so nobody can change prices in the browser).
+export async function liveData(request, env) {
+  for (const p of ['/products.js', '/shoppreview/products.js']) {
+    try {
+      const u = new URL(p, request.url), r = env.ASSETS ? await env.ASSETS.fetch(new Request(u)) : await fetch(u);
+      if (r.ok) { const t = await r.text(); if (t.includes('window.TV_ALL=')) return parseData(t); }
+    } catch { }
+  }
+  throw new Error('Could not read the store data.');
 }
 export function writeData(d) {
   return `/* TEMVÉRA store data. Written by the admin app: edit it there, not by hand.
@@ -112,4 +245,13 @@ export function checkData(d) {
     if (isNaN(Date.parse(c.from)) || isNaN(Date.parse(c.until))) err(`Code ${c.code} needs start and end dates.`);
   }
   for (const k of ['launchAt', 'premiereDayEnd', 'filmButtonUntil']) if (isNaN(Date.parse(s[k]))) err(`Setting ${k} is not a date.`);
+  if (!(Number.isInteger(s.lowStock) && s.lowStock >= 0 && s.lowStock < 1000)) err('Low-stock alert level must be a whole number.');
+  if (!Array.isArray(s.popups) || s.popups.length > 30) err('Popups list is not valid.');
+  for (const p of s.popups) {
+    if (!/^[a-z0-9-]{1,40}$/.test(p.id || '')) err('A popup has a bad id.');
+    if (!['center', 'bar', 'corner', 'signup'].includes(p.type)) err(`Popup "${p.title || p.id}" has an unknown type.`);
+    if (isNaN(Date.parse(p.from)) || isNaN(Date.parse(p.until))) err(`Popup "${p.title || p.id}" needs start and end dates.`);
+    if (p.link && !/^(https:\/\/|\/|[a-z0-9-]+\.html|#)/i.test(p.link)) err(`Popup "${p.title || p.id}": the button link must start with https:// or be a page of the site.`);
+    for (const k of ['title', 'text', 'btn', 'code']) if (p[k] && String(p[k]).length > 400) err(`Popup "${p.title || p.id}": ${k} is too long.`);
+  }
 }
