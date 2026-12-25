@@ -125,6 +125,7 @@ TV.openBag=()=>openD(true);
    `Total: ${N(o.total)}${typeof o.fee==='number'?'':' + delivery'}`,'',
    `Name: ${F('name').value.trim()}`,`Phone: ${F('phone').value.trim()}`,`Address: ${F('addr').value.trim()}, ${o.st}`,
    ...(F('extra').value.trim()?[`Notes: ${F('extra').value.trim()}`]:[])].join('\n');
+  try{fetch('/api/order',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({id,test:test?1:0,name:F('name').value.trim(),phone:F('phone').value.trim(),state:o.st,address:F('addr').value.trim(),code:o.c?o.c.code:'',wrap:F('wrap').checked?1:0,note:F('note')?F('note').value.trim():'',extra:F('extra').value.trim(),items:o.lines.map(l=>({id:l.p.id,size:l.size||'',q:l.q}))})}).catch(()=>{});}catch(_){}
   try{localStorage.setItem('tv_me',JSON.stringify({name:F('name').value.trim(),phone:F('phone').value.trim(),state:o.st,addr:F('addr').value.trim()}));}catch(_){}
   const a=document.createElement('a');a.href='https://wa.me/'+(S.whatsapp||'2347057947137')+'?text='+encodeURIComponent(msg);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
   f.innerHTML=`<h3>Order ${id} is ready</h3><p>WhatsApp has opened with your order. Press send there, and we reply to confirm delivery and payment.</p><p>Didn't open? <a class="lnk" href="${a.href}" target="_blank" rel="noopener">Open WhatsApp again</a>.</p><button type="button" class="btn" id="coDone">Done, empty my bag</button><button type="button" class="lnk co-back" id="coKeep">Keep my bag for now</button>`;
@@ -334,4 +335,49 @@ new MutationObserver(upd).observe(document.body,{attributes:true,attributeFilter
   document.querySelectorAll('.way').forEach(w=>w.classList.add('mo-lift'));
  }
  if(page==='story')document.querySelectorAll('.tests .tgrid > *').forEach(c=>c.classList.add('mo-lift'));
+})();
+
+/* ==== Popups and the announcement bar, managed in the admin (Popups) ==== */
+(()=>{const S=window.TV_SETTINGS||{},list=(S.popups||[]).filter(p=>p.on);if(!list.length)return;
+ const T=Date.now(),path=location.pathname,page=/shop(\.html)?$/.test(path)?'shop':/journal/.test(path)?'journal':/talk/.test(path)?'talk':/story/.test(path)?'story':document.getElementById('stage')?'home':'other';
+ const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+ const store=(()=>{try{return localStorage}catch(e){return null}})();
+ const due=p=>{if(!store)return true;const k='tv_pop_'+p.id,v=+store.getItem(k)||0;if(p.freq==='once')return !v;if(p.freq==='daily')return T-v>864e5;if(p.freq==='session'){try{return !sessionStorage.getItem(k)}catch(e){return true}}return true;};
+ const mark=p=>{try{store&&store.setItem('tv_pop_'+p.id,String(Date.now()));sessionStorage.setItem('tv_pop_'+p.id,'1');}catch(e){}};
+ const live=list.filter(p=>T>=Date.parse(p.from)&&T<Date.parse(p.until)&&(!p.pages||!p.pages.length||p.pages.includes('all')||p.pages.includes(page))&&due(p));
+ if(!live.length)return;
+ const btn=p=>p.btn?`<a class="pp-btn" href="${esc(p.link||'shop.html')}">${esc(p.btn)}</a>`:'';
+ const codeChip=p=>p.code?`<button type="button" class="pp-code" data-code="${esc(p.code)}" aria-label="Copy code ${esc(p.code)}"><span>${esc(p.code)}</span><small>Tap to copy</small></button>`:'';
+ const wire=(el,p)=>{el.querySelectorAll('.pp-code').forEach(b=>b.onclick=()=>{try{navigator.clipboard.writeText(b.dataset.code);}catch(e){}b.querySelector('small').textContent='Copied';});};
+ /* top announcement bar, with an optional countdown */
+ const bar=live.find(p=>p.type==='bar');
+ if(bar){const el=document.createElement('div');el.className='pp-bar t-'+(bar.theme||'gold');el.setAttribute('role','region');el.setAttribute('aria-label','Announcement');
+  el.innerHTML=`<div class="pp-bar-in"><span class="pp-bar-t">${esc(bar.title)}${bar.text?` <span class="pp-bar-s">${esc(bar.text)}</span>`:''}</span>${bar.countTo?'<span class="pp-cd" aria-live="off"></span>':''}${bar.code?`<b class="pp-bar-code">${esc(bar.code)}</b>`:''}${bar.btn?`<a href="${esc(bar.link||'shop.html')}">${esc(bar.btn)} &rsaquo;</a>`:''}</div><button type="button" class="pp-x" aria-label="Close announcement">&times;</button>`;
+  document.body.prepend(el);document.documentElement.classList.add('has-ppbar');
+  const h=()=>document.documentElement.style.setProperty('--ppbar',el.offsetHeight+'px');h();addEventListener('resize',h);
+  requestAnimationFrame(()=>el.classList.add('on'));
+  if(bar.countTo){const cd=el.querySelector('.pp-cd'),end=Date.parse(bar.countTo),tick=()=>{let s=Math.max(0,Math.floor((end-Date.now())/1000));const d=Math.floor(s/86400);s%=86400;const hh=Math.floor(s/3600);s%=3600;const mm=Math.floor(s/60);s%=60;cd.textContent=(d?d+'d ':'')+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')+':'+String(s).padStart(2,'0');};tick();setInterval(tick,1000);}
+  el.querySelector('.pp-x').onclick=()=>{mark(bar);el.classList.remove('on');setTimeout(()=>{el.remove();document.documentElement.classList.remove('has-ppbar');document.documentElement.style.removeProperty('--ppbar');},400);};
+ }
+ /* centre popup or sign-up (one at a time), and a corner card */
+ const modal=live.find(p=>p.type==='center'||p.type==='signup'),corner=live.find(p=>p.type==='corner');
+ const openModal=p=>{const w=document.createElement('div');w.className='pp-wrap t-'+(p.theme||'dark');w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label',p.title||'Announcement');
+  w.innerHTML=`<div class="pp-back"></div><div class="pp-card${p.img?' has-img':''}">${p.img?`<div class="pp-img"><img src="${esc(p.img)}" alt=""></div>`:''}<div class="pp-body"><button type="button" class="pp-x" aria-label="Close">&times;</button>${p.kicker?`<p class="pp-k">${esc(p.kicker)}</p>`:''}<h2>${esc(p.title)}</h2>${p.text?`<p class="pp-t">${esc(p.text)}</p>`:''}
+   ${p.type==='signup'?`<form class="pp-form" novalidate><input name="contact" type="text" inputmode="email" autocomplete="email" placeholder="${p.ask==='phone'?'Your phone number':p.ask==='email'?'Your email':'Email or phone number'}" required aria-label="Email or phone number"><input name="website" class="pp-hp" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="pp-btn" type="submit">${esc(p.btn||'Sign up')}</button><p class="pp-msg" role="status"></p></form><div class="pp-done" hidden><p class="pp-t">${esc(p.thanks||'You are on the list. Thank you.')}</p>${codeChip(p)}</div>`:`${codeChip(p)}${btn(p)}`}</div></div>`;
+  document.body.appendChild(w);document.documentElement.classList.add('pp-lock');requestAnimationFrame(()=>requestAnimationFrame(()=>w.classList.add('on')));
+  const prev=document.activeElement,close=()=>{mark(p);w.classList.remove('on');document.documentElement.classList.remove('pp-lock');setTimeout(()=>w.remove(),450);removeEventListener('keydown',key);prev&&prev.focus&&prev.focus();};
+  const key=e=>{if(e.key==='Escape')close();};addEventListener('keydown',key);
+  w.querySelector('.pp-x').onclick=close;w.querySelector('.pp-back').onclick=close;w.querySelectorAll('.pp-btn[href]').forEach(a=>a.addEventListener('click',()=>mark(p)));
+  wire(w,p);setTimeout(()=>w.querySelector('.pp-x').focus(),60);
+  const f=w.querySelector('.pp-form');if(f)f.onsubmit=async e=>{e.preventDefault();const c=f.contact.value.trim(),m=f.querySelector('.pp-msg');
+   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c)&&c.replace(/\D/g,'').length<10){m.textContent='Please enter a valid email or phone number.';f.contact.focus();return;}
+   f.querySelector('button').disabled=true;m.textContent='';
+   try{const r=await fetch('/api/subscribe',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({contact:c,source:p.title||p.id,website:f.website.value})});if(!r.ok&&r.status!==404)throw 0;}catch(_){m.textContent='That did not go through. Please try again.';f.querySelector('button').disabled=false;return;}
+   mark(p);f.hidden=true;w.querySelector('.pp-done').hidden=false;};
+ };
+ if(modal)setTimeout(()=>{if(!document.querySelector('.pp-wrap'))openModal(modal);},Math.max(0,+modal.delay||4)*1000);
+ if(corner)setTimeout(()=>{const c=document.createElement('div');c.className='pp-corner t-'+(corner.theme||'light');c.setAttribute('role','complementary');c.setAttribute('aria-label',corner.title||'Announcement');
+  c.innerHTML=`${corner.img?`<img src="${esc(corner.img)}" alt="">`:''}<div><button type="button" class="pp-x" aria-label="Close">&times;</button><b>${esc(corner.title)}</b>${corner.text?`<p>${esc(corner.text)}</p>`:''}${codeChip(corner)}${btn(corner)}</div>`;
+  if(document.getElementById('filmPill'))c.classList.add('lift');document.body.appendChild(c);requestAnimationFrame(()=>requestAnimationFrame(()=>c.classList.add('on')));wire(c,corner);
+  c.querySelector('.pp-x').onclick=()=>{mark(corner);c.classList.remove('on');setTimeout(()=>c.remove(),450);};c.querySelectorAll('.pp-btn').forEach(a=>a.addEventListener('click',()=>mark(corner)));},Math.max(0,+corner.delay||8)*1000);
 })();

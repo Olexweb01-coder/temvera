@@ -156,6 +156,7 @@ $('#cvBack').onclick=()=>step&&go(step-1);
 function send(via){const name=$('#nm').value.trim(),msg=$('#msg').value.trim();
   const text=`Hello TEMVÉRA, I'm writing from your website (temvera.shop).\n\nAbout: ${topic}\nName: ${name}\n\n${msg}`;
   const url=via==='wa'?`https://wa.me/${WA}?text=${encodeURIComponent(text)}`:`mailto:${MAIL}?subject=${encodeURIComponent('Website enquiry: '+topic+' ('+name+')')}&body=${encodeURIComponent(text)}`;
+  try{fetch('/api/enquiry',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({topic,name,message:msg,via})}).catch(()=>{});}catch(_){}
   window.open(url,via==='wa'?'_blank':'_self');
   $('#dnH').textContent=`Thank you, ${name.split(' ')[0]}.`;$('#dnP').textContent=via==='wa'?'Your message is ready in WhatsApp. Press send there and we will reply soon.':'Your message is ready in your email app. Press send there and we will reply soon.';
   conv.classList.add('sent');$('#again').focus();}
