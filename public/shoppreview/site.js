@@ -72,6 +72,66 @@ TV.fly=img=>{if(reduce||!img||!bagN)return;const a=img.getBoundingClientRect(),b
   setTimeout(()=>{f.remove();},800);};
 TV.add=(id,o={})=>{const k=o.size?id+'|'+o.size:id;items[k]=(items[k]||0)+(o.qty||1);TV.fly(o.img);setTimeout(save,reduce?0:650);if(o.toast!==false)TV.toast(`Added to your bag: ${P[id]?P[id].name:''}`);};
 TV.openBag=()=>openD(true);
+/* ---- Checkout: the order goes to TEMVÉRA on WhatsApp ---- */
+(()=>{const S=window.TV_SETTINGS||{},D=S.delivery||{},now=()=>Date.now();
+ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+ const codeOK=c=>{c=(c||'').trim().toUpperCase();return (S.codes||[]).find(x=>x.on&&x.code.toUpperCase()===c&&now()>=Date.parse(x.from)&&now()<Date.parse(x.until))||null;};
+ const auto=(S.codes||[]).find(x=>x.on&&now()>=Date.parse(x.from)&&now()<Date.parse(x.until));
+ const me=(()=>{try{return JSON.parse(localStorage.getItem('tv_me')||'{}')}catch(e){return {}}})();
+ drawer.insertAdjacentHTML('beforeend',`<form class="dr-co" id="drCo" hidden novalidate>
+  <button type="button" class="lnk co-back" id="coBack">&lsaquo; Back to your bag</button>
+  <h3>Delivery details</h3>
+  <label>Full name<input name="name" autocomplete="name" required></label>
+  <label>Phone number<input name="phone" type="tel" autocomplete="tel" inputmode="tel" required></label>
+  <label>State<select name="state" required><option value="">Choose your state</option>${Object.keys(D).map(k=>`<option>${esc(k)}</option>`).join('')}</select></label>
+  <label>Delivery address<textarea name="addr" rows="2" autocomplete="street-address" required></textarea></label>
+  <label class="co-chk"><input type="checkbox" name="wrap"> Gift wrap with a handwritten note${S.giftWrapFee?` (${naira(S.giftWrapFee)})`:''}</label>
+  <label id="coNoteL" hidden>Your note<textarea name="note" rows="2" maxlength="300"></textarea></label>
+  <label>Discount code<input name="code" autocapitalize="characters" spellcheck="false"></label><p class="co-msg" id="coCodeMsg"></p>
+  <label>Anything else? (optional)<textarea name="extra" rows="2"></textarea></label>
+  <div class="co-sum" id="coSum"></div>
+  <button class="btn" type="submit" id="coSend">Send order on WhatsApp</button>
+  <p class="co-fine">WhatsApp opens with your order written out. Send it, and we confirm the delivery date and how to pay.</p>
+ </form>`);
+ const f=$('#drCo'),F=n=>f.elements[n];
+ ['name','phone','state','addr'].forEach(k=>{if(me[k])F(k).value=me[k];});
+ if(auto)F('code').value=auto.code;
+ const calc=()=>{let sub=0;const lines=[];for(const k of Object.keys(items)){const [id,size]=k.split('|'),p=P[id];if(!p)continue;const q=items[k];sub+=p.price*q;lines.push({p,size,q});}
+  const c=F('code').value.trim()?codeOK(F('code').value):null,disc=c?Math.round(sub*c.percent/100):0;
+  const st=F('state').value,fee=st?D[st]:undefined,wrap=F('wrap').checked?(+S.giftWrapFee||0):0;
+  return {lines,sub,c,disc,st,fee,wrap,total:sub-disc+(typeof fee==='number'?fee:0)+wrap};};
+ const show=()=>{const o=calc(),m=$('#coCodeMsg'),cv=F('code').value.trim();
+  m.textContent=!cv?'':o.c?`${o.c.code}: ${o.c.percent}% off applied.`:'That code is not active.';m.classList.toggle('bad',!!cv&&!o.c);
+  $('#coNoteL').hidden=!F('wrap').checked;
+  $('#coSum').innerHTML=`<div><span>Subtotal</span><b>${naira(o.sub)}</b></div>${o.disc?`<div><span>${esc(o.c.code)} (${o.c.percent}% off)</span><b>&minus;${naira(o.disc)}</b></div>`:''}
+   <div><span>Delivery${o.st?' to '+esc(o.st):''}</span><b>${!o.st?'Choose your state':typeof o.fee==='number'?(o.fee?naira(o.fee):'Free'):'We confirm on WhatsApp'}</b></div>
+   ${o.wrap?`<div><span>Gift wrap</span><b>${naira(o.wrap)}</b></div>`:''}<div class="tot"><span>Total</span><b>${naira(o.total)}${o.st&&typeof o.fee!=='number'?' + delivery':''}</b></div>`;};
+ f.addEventListener('input',show);f.addEventListener('change',show);
+ const view=co=>{f.hidden=!co;list.hidden=co;$('#drF').hidden=co;if(co){show();(F('name').value?F('state'):F('name')).focus();}};
+ $('#drGo').onclick=()=>view(true);$('#coBack').onclick=()=>view(false);
+ const oldOpen=openD;
+ f.addEventListener('submit',e=>{e.preventDefault();
+  const need=['name','phone','state','addr'].find(k=>!F(k).value.trim());
+  if(need){F(need).focus();F(need).classList.add('bad');TV.toast('Please fill in '+({name:'your name',phone:'your phone number',state:'your state',addr:'your delivery address'})[need]+'.');return;}
+  if(F('phone').value.replace(/\D/g,'').length<10){F('phone').focus();TV.toast('Please check your phone number.');return;}
+  const o=calc();if(!o.lines.length){view(false);return;}
+  const d=new Date(),id='TV-'+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+  const N=n=>'\u20a6'+n.toLocaleString('en-NG'),test=/^\/shoppreview/.test(location.pathname)&&Date.now()<Date.parse(S.launchAt);
+  const msg=[(test?'(TEST ORDER from the preview site)\n':'')+`Hello TEMVÉRA, I'd like to place an order from your website (temvera.shop).`,`Order ${id}`,'',
+   ...o.lines.map(l=>`• ${l.q} × ${l.p.name}${l.size?` (size ${l.size})`:''}: ${N(l.p.price*l.q)}`),'',`Subtotal: ${N(o.sub)}`,
+   ...(o.disc?[`Code ${o.c.code} (${o.c.percent}% off): -${N(o.disc)}`]:[]),
+   `Delivery to ${o.st}: ${typeof o.fee==='number'?(o.fee?N(o.fee):'free'):'please confirm'}`,
+   ...(F('wrap').checked?[`Gift wrap: yes${o.wrap?` (${N(o.wrap)})`:''}${F('note').value.trim()?`. Note: "${F('note').value.trim()}"`:''}`]:[]),
+   `Total: ${N(o.total)}${typeof o.fee==='number'?'':' + delivery'}`,'',
+   `Name: ${F('name').value.trim()}`,`Phone: ${F('phone').value.trim()}`,`Address: ${F('addr').value.trim()}, ${o.st}`,
+   ...(F('extra').value.trim()?[`Notes: ${F('extra').value.trim()}`]:[])].join('\n');
+  try{localStorage.setItem('tv_me',JSON.stringify({name:F('name').value.trim(),phone:F('phone').value.trim(),state:o.st,addr:F('addr').value.trim()}));}catch(_){}
+  const a=document.createElement('a');a.href='https://wa.me/'+(S.whatsapp||'2347057947137')+'?text='+encodeURIComponent(msg);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+  f.innerHTML=`<h3>Order ${id} is ready</h3><p>WhatsApp has opened with your order. Press send there, and we reply to confirm delivery and payment.</p><p>Didn't open? <a class="lnk" href="${a.href}" target="_blank" rel="noopener">Open WhatsApp again</a>.</p><button type="button" class="btn" id="coDone">Done, empty my bag</button><button type="button" class="lnk co-back" id="coKeep">Keep my bag for now</button>`;
+  $('#coDone').onclick=()=>{for(const k of Object.keys(items))delete items[k];save();location.reload();};
+  $('#coKeep').onclick=()=>location.reload();
+ });
+})();
 save();
 
 /* reveals */
@@ -159,3 +219,17 @@ $('#apSug').addEventListener('click',e=>{const b=e.target.closest('button');if(b
 const home=document.body.dataset.page==='home',stage=document.getElementById('stage');
 const upd=()=>{const busy=document.body.classList.contains('lock')&&!pan.classList.contains('on');ask.classList.toggle('away',busy||(home&&stage&&scrollY<stage.offsetHeight*.55&&!pan.classList.contains('on')));};
 new MutationObserver(upd).observe(document.body,{attributes:true,attributeFilter:['class']});addEventListener('scroll',upd,{passive:true});upd();})();
+
+/* ---- Launch film: on 9 January the premiere plays first, with no skipping.
+   For three months after, the home page offers it as a choice. ---- */
+(()=>{const S=window.TV_SETTINGS||{},p=location.pathname;
+ if(!/(^\/$|\/index\.html$|\/home\.html$|^\/home$|\/shoppreview\/?$)/.test(p))return;
+ const T=(()=>{const q=new URLSearchParams(location.search).get('tvnow');return q?Date.parse(q):Date.now();})();
+ const pre=/^\/shoppreview/.test(p)?'/shoppreview/':'/',film=pre+'premiere.html',seen=(()=>{try{return localStorage.getItem('tv_premiere_seen')}catch(e){return '1'}})();
+ const on=Date.parse(S.launchAt),dayEnd=Date.parse(S.premiereDayEnd),btnEnd=Date.parse(S.filmButtonUntil);
+ if(T>=on&&T<dayEnd&&!seen){location.replace(film+'?live=1');return;}
+ if(T>=on&&T<btnEnd){let gone=false;try{gone=sessionStorage.getItem('tv_film_x')==='1'}catch(e){}
+  if(gone)return;
+  document.body.insertAdjacentHTML('beforeend',`<div class="film-pill" id="filmPill"><a href="${film}"><span class="dot" aria-hidden="true">&#9654;</span> Watch the launch film</a><button type="button" aria-label="Hide">&times;</button></div>`);
+  document.querySelector('#filmPill button').onclick=()=>{document.getElementById('filmPill').remove();try{sessionStorage.setItem('tv_film_x','1')}catch(e){}};}
+})();

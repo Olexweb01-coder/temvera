@@ -495,6 +495,11 @@ const progOf=x=>x<=CUT_IN?x:CUT_IN+FD+Math.max(0,x-RESUME);
 const TOTALP=()=>CUT_IN+FD+(END-RESUME);
 function enterF(off){fetchF();inF=true;snd.pause();t=CUT_IN;try{fdr.currentTime=off||0;}catch(e){}fdr.muted=muted;fdr.classList.add('on');if(playing)fdr.play().catch(()=>{});}
 function exitF(to){inF=false;fdr.pause();fdr.classList.remove('on');seek(to);if(playing)snd.play().catch(()=>{});}
+/* Live premiere (9 January): no pausing, skipping or scrubbing */
+const LIVE=new URLSearchParams(location.search).get('live')==='1';
+if(LIVE){document.documentElement.classList.add('live');['pp','jump','scrub'].forEach(i=>{const e=document.getElementById(i);if(e)e.style.display='none';});}
+let seenMarked=false;const markSeen=()=>{if(seenMarked)return;seenMarked=true;try{localStorage.setItem('tv_premiere_seen','1')}catch(e){}
+ if(LIVE)setTimeout(()=>{location.href=location.pathname.startsWith('/shoppreview')?'/shoppreview/index.html':'/';},9000);};
 window.__premiere={state:()=>({t:+t.toFixed(2),inF,fv:+(fdr.currentTime||0).toFixed(2),fdrOn:fdr.classList.contains('on'),paused:fdr.paused,snd:+snd.currentTime.toFixed(2),tm:tm.textContent,max:+scrub.max}),seek:v=>seekProg(v),CUT_IN,get FD(){return FD;}};
 function seekProg(v){if(v<CUT_IN){if(inF){inF=false;fdr.pause();fdr.classList.remove('on');}seek(v);if(playing)snd.play().catch(()=>{});}
  else if(v<CUT_IN+FD){enterF(v-CUT_IN);}else{exitF(RESUME+(v-CUT_IN-FD));}}
@@ -503,6 +508,7 @@ const ENVS={silk:$('silk'),studio:$('studio'),city:$('city'),gold:$('fGold'),ivo
 const fmt=x=>`${Math.floor(x/60)}:${String(Math.floor(x%60)).padStart(2,'0')}`;
 function frame(now){
  const dt=last?Math.min(.05,(now-last)/1000):0;last=now;
+ if(!inF&&t>=END-0.5)markSeen();
  if(inF){const pt=CUT_IN+(fdr.currentTime||0);if(!scrubbing)scrub.value=pt.toFixed(1);tm.textContent=`${fmt(pt)} / ${fmt(TOTALP())}`;
   if(fdr.ended||(fdr.currentTime>=FD-.05)){exitF(RESUME);}requestAnimationFrame(frame);return;}
  if(playing&&!scrubbing&&t>=CUT_IN&&t<RESUME){enterF(0);requestAnimationFrame(frame);return;}
@@ -535,7 +541,7 @@ scrub.addEventListener('change',()=>{scrubbing=false;seekProg(+scrub.value);});
 jump.addEventListener('change',()=>seekProg(+jump.value));
 pp.addEventListener('click',()=>{if(t>=END)t=0;playing=!playing;pp.textContent=playing?'❚❚':'▶';pp.setAttribute('aria-label',playing?'Pause':'Play');if(inF){playing?fdr.play().catch(()=>{}):fdr.pause();return;}seek(t);playing?snd.play().catch(()=>{}):snd.pause();});
 $('mute').addEventListener('click',()=>{muted=!muted;snd.muted=muted;fdr.muted=muted;$('mute').textContent=muted?'Sound off':'Sound on';});
-addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;if(e.code==='Space'){e.preventDefault();pp.click();}if(e.key==='ArrowRight')seekProg((inF?CUT_IN+fdr.currentTime:progOf(t))+5);if(e.key==='ArrowLeft')seekProg((inF?CUT_IN+fdr.currentTime:progOf(t))-5);});
+addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;if(LIVE){if(e.code==='Space'||e.key.startsWith('Arrow'))e.preventDefault();return;}if(e.code==='Space'){e.preventDefault();pp.click();}if(e.key==='ArrowRight')seekProg((inF?CUT_IN+fdr.currentTime:progOf(t))+5);if(e.key==='ArrowLeft')seekProg((inF?CUT_IN+fdr.currentTime:progOf(t))-5);});
 let idleT;const ctl=$('ctl');const wake=()=>{ctl.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>{if(playing)ctl.classList.add('idle');},2500);};
 addEventListener('pointermove',wake);addEventListener('pointerdown',wake);
 sizeFx();addEventListener('resize',()=>{sizeFx();sizeCity();});
