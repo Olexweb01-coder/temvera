@@ -83,6 +83,7 @@ TV.openBag=()=>openD(true);
   <h3>Delivery details</h3>
   <label>Full name<input name="name" autocomplete="name" required></label>
   <label>Phone number<input name="phone" type="tel" autocomplete="tel" inputmode="tel" required></label>
+  <label>Email for order updates <span class="co-opt">(optional)</span><input name="email" type="email" autocomplete="email" inputmode="email"></label>
   <label>State<select name="state" required><option value="">Choose your state</option>${Object.keys(D).map(k=>`<option>${esc(k)}</option>`).join('')}</select></label>
   <label>Delivery address<textarea name="addr" rows="2" autocomplete="street-address" required></textarea></label>
   <label class="co-chk"><input type="checkbox" name="wrap"> Gift wrap with a handwritten note${S.giftWrapFee?` (${naira(S.giftWrapFee)})`:''}</label>
@@ -94,7 +95,7 @@ TV.openBag=()=>openD(true);
   <p class="co-fine">WhatsApp opens with your order written out. Send it, and we confirm the delivery date and how to pay.</p>
  </form>`);
  const f=$('#drCo'),F=n=>f.elements[n];
- ['name','phone','state','addr'].forEach(k=>{if(me[k])F(k).value=me[k];});
+ ['name','phone','email','state','addr'].forEach(k=>{if(me[k])F(k).value=me[k];});
  if(auto)F('code').value=auto.code;
  const calc=()=>{let sub=0;const lines=[];for(const k of Object.keys(items)){const [id,size]=k.split('|'),p=P[id];if(!p)continue;const q=items[k];sub+=p.price*q;lines.push({p,size,q});}
   const c=F('code').value.trim()?codeOK(F('code').value):null,disc=c?Math.round(sub*c.percent/100):0;
@@ -114,6 +115,7 @@ TV.openBag=()=>openD(true);
   const need=['name','phone','state','addr'].find(k=>!F(k).value.trim());
   if(need){F(need).focus();F(need).classList.add('bad');TV.toast('Please fill in '+({name:'your name',phone:'your phone number',state:'your state',addr:'your delivery address'})[need]+'.');return;}
   if(F('phone').value.replace(/\D/g,'').length<10){F('phone').focus();TV.toast('Please check your phone number.');return;}
+  if(F('email').value.trim()&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(F('email').value.trim())){F('email').focus();TV.toast('Please check your email, or leave it empty.');return;}
   const o=calc();if(!o.lines.length){view(false);return;}
   const d=new Date(),id='TV-'+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
   const N=n=>'\u20a6'+n.toLocaleString('en-NG'),test=/^\/shoppreview/.test(location.pathname)&&Date.now()<Date.parse(S.launchAt);
@@ -123,10 +125,10 @@ TV.openBag=()=>openD(true);
    `Delivery to ${o.st}: ${typeof o.fee==='number'?(o.fee?N(o.fee):'free'):'please confirm'}`,
    ...(F('wrap').checked?[`Gift wrap: yes${o.wrap?` (${N(o.wrap)})`:''}${F('note').value.trim()?`. Note: "${F('note').value.trim()}"`:''}`]:[]),
    `Total: ${N(o.total)}${typeof o.fee==='number'?'':' + delivery'}`,'',
-   `Name: ${F('name').value.trim()}`,`Phone: ${F('phone').value.trim()}`,`Address: ${F('addr').value.trim()}, ${o.st}`,
+   `Name: ${F('name').value.trim()}`,`Phone: ${F('phone').value.trim()}`,...(F('email').value.trim()?[`Email: ${F('email').value.trim()}`]:[]),`Address: ${F('addr').value.trim()}, ${o.st}`,
    ...(F('extra').value.trim()?[`Notes: ${F('extra').value.trim()}`]:[])].join('\n');
-  try{fetch('/api/order',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({id,test:test?1:0,name:F('name').value.trim(),phone:F('phone').value.trim(),state:o.st,address:F('addr').value.trim(),code:o.c?o.c.code:'',wrap:F('wrap').checked?1:0,note:F('note')?F('note').value.trim():'',extra:F('extra').value.trim(),items:o.lines.map(l=>({id:l.p.id,size:l.size||'',q:l.q}))})}).catch(()=>{});}catch(_){}
-  try{localStorage.setItem('tv_me',JSON.stringify({name:F('name').value.trim(),phone:F('phone').value.trim(),state:o.st,addr:F('addr').value.trim()}));}catch(_){}
+  try{fetch('/api/order',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({id,test:test?1:0,name:F('name').value.trim(),phone:F('phone').value.trim(),email:F('email').value.trim(),state:o.st,address:F('addr').value.trim(),code:o.c?o.c.code:'',wrap:F('wrap').checked?1:0,note:F('note')?F('note').value.trim():'',extra:F('extra').value.trim(),items:o.lines.map(l=>({id:l.p.id,size:l.size||'',q:l.q}))})}).catch(()=>{});}catch(_){}
+  try{localStorage.setItem('tv_me',JSON.stringify({name:F('name').value.trim(),phone:F('phone').value.trim(),email:F('email').value.trim(),state:o.st,addr:F('addr').value.trim()}));}catch(_){}
   const a=document.createElement('a');a.href='https://wa.me/'+(S.whatsapp||'2347057947137')+'?text='+encodeURIComponent(msg);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
   f.innerHTML=`<h3>Order ${id} is ready</h3><p>WhatsApp has opened with your order. Press send there, and we reply to confirm delivery and payment.</p><p>Didn't open? <a class="lnk" href="${a.href}" target="_blank" rel="noopener">Open WhatsApp again</a>.</p><button type="button" class="btn" id="coDone">Done, empty my bag</button><button type="button" class="lnk co-back" id="coKeep">Keep my bag for now</button>`;
   $('#coDone').onclick=()=>{for(const k of Object.keys(items))delete items[k];save();location.reload();};
