@@ -55,10 +55,11 @@ async function fit(src, w, h, type = 'image/jpeg', qual = 0.82) {
 const pickFiles = multiple => new Promise(res => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.multiple = multiple; i.onchange = () => res([...i.files]); i.click(); });
 
 // ---------- sign in ----------
+$('#eye').onclick = () => { const i = $('#pw'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; const b = $('#eye'); b.setAttribute('aria-pressed', String(show)); b.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); i.focus(); };
 function showLogin() { $('#app').hidden = true; $('#login').hidden = false; $('#pw').focus(); }
 $('#lf').onsubmit = async e => {
   e.preventDefault(); $('#lerr').textContent = '';
-  try { await api('login', { method: 'POST', body: JSON.stringify({ password: $('#pw').value }) }); $('#pw').value = ''; await load(); }
+  try { await api('login', { method: 'POST', body: JSON.stringify({ password: $('#pw').value }) }); $('#pw').value = ''; $('#pw').type = 'password'; await load(); }
   catch (er) { $('#lerr').textContent = er.message; }
 };
 
