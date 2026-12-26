@@ -84,6 +84,7 @@ TV.openBag=()=>openD(true);
   <label>Full name<input name="name" autocomplete="name" required></label>
   <label>Phone number<input name="phone" type="tel" autocomplete="tel" inputmode="tel" required></label>
   <label>Email for order updates <span class="co-opt">(optional)</span><input name="email" type="email" autocomplete="email" inputmode="email"></label>
+  <label class="co-chk co-news" hidden><input type="checkbox" name="news"> Also send me news, new pieces and offers (now and then, never too often)</label>
   <label>State<select name="state" required><option value="">Choose your state</option>${Object.keys(D).map(k=>`<option>${esc(k)}</option>`).join('')}</select></label>
   <label>Delivery address<textarea name="addr" rows="2" autocomplete="street-address" required></textarea></label>
   <label class="co-chk"><input type="checkbox" name="wrap"> Gift wrap with a handwritten note${S.giftWrapFee?` (${naira(S.giftWrapFee)})`:''}</label>
@@ -97,6 +98,7 @@ TV.openBag=()=>openD(true);
  const f=$('#drCo'),F=n=>f.elements[n];
  ['name','phone','email','state','addr'].forEach(k=>{if(me[k])F(k).value=me[k];});
  if(auto)F('code').value=auto.code;
+ {const nw=f.querySelector('.co-news'),sh=()=>{nw.hidden=!/@/.test(F('email').value);};F('email').addEventListener('input',sh);sh();}
  const calc=()=>{let sub=0;const lines=[];for(const k of Object.keys(items)){const [id,size]=k.split('|'),p=P[id];if(!p)continue;const q=items[k];sub+=p.price*q;lines.push({p,size,q});}
   const c=F('code').value.trim()?codeOK(F('code').value):null,disc=c?Math.round(sub*c.percent/100):0;
   const st=F('state').value,fee=st?D[st]:undefined,wrap=F('wrap').checked?(+S.giftWrapFee||0):0;
@@ -127,6 +129,7 @@ TV.openBag=()=>openD(true);
    `Total: ${N(o.total)}${typeof o.fee==='number'?'':' + delivery'}`,'',
    `Name: ${F('name').value.trim()}`,`Phone: ${F('phone').value.trim()}`,...(F('email').value.trim()?[`Email: ${F('email').value.trim()}`]:[]),`Address: ${F('addr').value.trim()}, ${o.st}`,
    ...(F('extra').value.trim()?[`Notes: ${F('extra').value.trim()}`]:[])].join('\n');
+  try{if(F('news').checked&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(F('email').value.trim())){try{localStorage.setItem('tv_joined','1')}catch(_){}}if(F('news').checked&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(F('email').value.trim()))fetch('/api/subscribe',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({email:F('email').value.trim(),name:F('name').value.trim().split(' ')[0],source:'Checkout'})}).catch(()=>{});}catch(_){}
   try{fetch('/api/order',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({id,test:test?1:0,name:F('name').value.trim(),phone:F('phone').value.trim(),email:F('email').value.trim(),state:o.st,address:F('addr').value.trim(),code:o.c?o.c.code:'',wrap:F('wrap').checked?1:0,note:F('note')?F('note').value.trim():'',extra:F('extra').value.trim(),items:o.lines.map(l=>({id:l.p.id,size:l.size||'',q:l.q}))})}).catch(()=>{});}catch(_){}
   try{localStorage.setItem('tv_me',JSON.stringify({name:F('name').value.trim(),phone:F('phone').value.trim(),email:F('email').value.trim(),state:o.st,addr:F('addr').value.trim()}));}catch(_){}
   const a=document.createElement('a');a.href='https://wa.me/'+(S.whatsapp||'2347057947137')+'?text='+encodeURIComponent(msg);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
@@ -145,6 +148,21 @@ TV.watch=root=>{(root||document).querySelectorAll('.split,.unveil,.rise').forEac
   /* a clipped picture has no visible area yet, so watch the thing around it */
   if(el.classList.contains('unveil')){const h=el.parentElement;(h._rv=h._rv||[]).push(el);io.observe(h);}else io.observe(el);});};
 TV.watch();
+
+/* joining the TEMVÉRA family: used by the footer box and sign-up popups */
+TV.join=async(f,source,m)=>{const em=f.email?f.email.value.trim():'',ph=f.phone?f.phone.value.trim():'',btn=f.querySelector('button');
+  if(f.email&&(em||f.email.required)&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){m.textContent='Please check your email.';f.email.focus();return null;}
+  if(f.phone&&(ph||f.phone.required)&&ph.replace(/\D/g,'').length<10){m.textContent='Please check your WhatsApp number, or leave it empty.';f.phone.focus();return null;}
+  btn.disabled=true;m.textContent='';
+  try{const r=await fetch('/api/subscribe',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:em,phone:ph,source,website:f.website?f.website.value:''})});const j=await r.json().catch(()=>({}));
+    if(r.ok||r.status===404){try{localStorage.setItem('tv_joined','1')}catch(_){}}if(r.status===404)return {ok:true};if(!r.ok){m.textContent=j.error||'That did not go through. Please try again.';btn.disabled=false;return null;}return j;}
+  catch(_){m.textContent='That did not go through. Please try again.';btn.disabled=false;return null;}};
+{const fw=document.querySelector('.foot .wrap');if(fw&&!document.querySelector('.fam')&&!document.getElementById('letter')){
+  fw.insertAdjacentHTML('afterbegin',`<div class="fam-w"><section class="fam rise" aria-labelledby="famH"><div class="fam-l"><p class="fam-k">The TEMVÉRA family</p><h2 id="famH">New pieces and the days that matter, in your inbox.</h2><p>Now and then, never too often. Leave any time.</p></div>
+  <form class="fam-f" novalidate><div class="fam-in"><input name="email" type="email" inputmode="email" autocomplete="email" placeholder="Your email" required aria-label="Your email"><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="WhatsApp number (optional)" aria-label="WhatsApp number, optional"><input name="website" class="pp-hp" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn fam-b" type="submit"><span>Join</span></button></div><p class="fam-m" role="status"></p></form>
+  <div class="fam-done" hidden><p class="fam-tick" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></p><p><b>You are in.</b> Welcome to the TEMVÉRA family. A welcome email from us is on its way.</p></div></section></div>`);
+  const ff=fw.querySelector('.fam-f'),box=fw.querySelector('.fam');TV.watch(fw.querySelector('.fam-w'));
+  ff.onsubmit=async e=>{e.preventDefault();const r=await TV.join(ff,'Footer',ff.querySelector('.fam-m'));if(!r)return;ff.hidden=true;const d=box.querySelector('.fam-done');if(r.again)d.querySelector('p:last-child').innerHTML='<b>You are already in the family.</b> Thank you for staying with us.';else if(!r.welcome)d.querySelector('p:last-child').innerHTML='<b>You are in.</b> Thank you for joining the TEMVÉRA family.';d.hidden=false;box.classList.add('ok');};}}
 
 /* footer: the name draws itself in */
 const bigw=$('#bigw');
@@ -346,7 +364,8 @@ new MutationObserver(upd).observe(document.body,{attributes:true,attributeFilter
  const store=(()=>{try{return localStorage}catch(e){return null}})();
  const due=p=>{if(!store)return true;const k='tv_pop_'+p.id,v=+store.getItem(k)||0;if(p.freq==='once')return !v;if(p.freq==='daily')return T-v>864e5;if(p.freq==='session'){try{return !sessionStorage.getItem(k)}catch(e){return true}}return true;};
  const mark=p=>{try{store&&store.setItem('tv_pop_'+p.id,String(Date.now()));sessionStorage.setItem('tv_pop_'+p.id,'1');}catch(e){}};
- const live=list.filter(p=>T>=Date.parse(p.from)&&T<Date.parse(p.until)&&(!p.pages||!p.pages.length||p.pages.includes('all')||p.pages.includes(page))&&due(p));
+ const joined=(()=>{try{return !!localStorage.getItem('tv_joined')}catch(e){return false}})();
+ const live=list.filter(p=>!(p.type==='signup'&&joined)&&T>=Date.parse(p.from)&&T<Date.parse(p.until)&&(!p.pages||!p.pages.length||p.pages.includes('all')||p.pages.includes(page))&&due(p));
  if(!live.length)return;
  const btn=p=>p.btn?`<a class="pp-btn" href="${esc(p.link||'shop.html')}">${esc(p.btn)}</a>`:'';
  const codeChip=p=>p.code?`<button type="button" class="pp-code" data-code="${esc(p.code)}" aria-label="Copy code ${esc(p.code)}"><span>${esc(p.code)}</span><small>Tap to copy</small></button>`:'';
@@ -362,22 +381,28 @@ new MutationObserver(upd).observe(document.body,{attributes:true,attributeFilter
   el.querySelector('.pp-x').onclick=()=>{mark(bar);el.classList.remove('on');setTimeout(()=>{el.remove();document.documentElement.classList.remove('has-ppbar');document.documentElement.style.removeProperty('--ppbar');},400);};
  }
  /* centre popup or sign-up (one at a time), and a corner card */
- const modal=live.find(p=>p.type==='center'||p.type==='signup'),corner=live.find(p=>p.type==='corner');
+ const modal=live.find(p=>p.type==='center'||(p.type==='signup'&&p.trigger!=='exit')),leave=live.find(p=>p.type==='signup'&&p.trigger==='exit'),corner=live.find(p=>p.type==='corner');
  const openModal=p=>{const w=document.createElement('div');w.className='pp-wrap t-'+(p.theme||'dark');w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label',p.title||'Announcement');
   w.innerHTML=`<div class="pp-back"></div><div class="pp-card${p.img?' has-img':''}">${p.img?`<div class="pp-img"><img src="${esc(p.img)}" alt=""></div>`:''}<div class="pp-body"><button type="button" class="pp-x" aria-label="Close">&times;</button>${p.kicker?`<p class="pp-k">${esc(p.kicker)}</p>`:''}<h2>${esc(p.title)}</h2>${p.text?`<p class="pp-t">${esc(p.text)}</p>`:''}
-   ${p.type==='signup'?`<form class="pp-form" novalidate><input name="contact" type="text" inputmode="email" autocomplete="email" placeholder="${p.ask==='phone'?'Your phone number':p.ask==='email'?'Your email':'Email or phone number'}" required aria-label="Email or phone number"><input name="website" class="pp-hp" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="pp-btn" type="submit">${esc(p.btn||'Sign up')}</button><p class="pp-msg" role="status"></p></form><div class="pp-done" hidden><p class="pp-t">${esc(p.thanks||'You are on the list. Thank you.')}</p>${codeChip(p)}</div>`:`${codeChip(p)}${btn(p)}`}</div></div>`;
+   ${p.type==='signup'?`<form class="pp-form" novalidate>${p.ask==='phone'?'<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Your WhatsApp number" required aria-label="Your WhatsApp number">':`<input name="email" type="email" inputmode="email" autocomplete="email" placeholder="Your email" required aria-label="Your email">${p.ask==='email'?'':'<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="WhatsApp number (optional)" aria-label="WhatsApp number, optional">'}`}<input name="website" class="pp-hp" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="pp-btn" type="submit">${esc(p.btn||'Sign up')}</button><p class="pp-msg" role="status"></p></form><div class="pp-done" hidden><p class="pp-t">${esc(p.thanks||'You are on the list. Thank you.')}</p>${codeChip(p)}</div>`:`${codeChip(p)}${btn(p)}`}</div></div>`;
   document.body.appendChild(w);document.documentElement.classList.add('pp-lock');requestAnimationFrame(()=>requestAnimationFrame(()=>w.classList.add('on')));
   const prev=document.activeElement,close=()=>{mark(p);w.classList.remove('on');document.documentElement.classList.remove('pp-lock');setTimeout(()=>w.remove(),450);removeEventListener('keydown',key);prev&&prev.focus&&prev.focus();};
   const key=e=>{if(e.key==='Escape')close();};addEventListener('keydown',key);
   w.querySelector('.pp-x').onclick=close;w.querySelector('.pp-back').onclick=close;w.querySelectorAll('.pp-btn[href]').forEach(a=>a.addEventListener('click',()=>mark(p)));
   wire(w,p);setTimeout(()=>w.querySelector('.pp-x').focus(),60);
-  const f=w.querySelector('.pp-form');if(f)f.onsubmit=async e=>{e.preventDefault();const c=f.contact.value.trim(),m=f.querySelector('.pp-msg');
-   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c)&&c.replace(/\D/g,'').length<10){m.textContent='Please enter a valid email or phone number.';f.contact.focus();return;}
-   f.querySelector('button').disabled=true;m.textContent='';
-   try{const r=await fetch('/api/subscribe',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({contact:c,source:p.title||p.id,website:f.website.value})});if(!r.ok&&r.status!==404)throw 0;}catch(_){m.textContent='That did not go through. Please try again.';f.querySelector('button').disabled=false;return;}
-   mark(p);f.hidden=true;w.querySelector('.pp-done').hidden=false;};
+  const f=w.querySelector('.pp-form');if(f)f.onsubmit=async e=>{e.preventDefault();const m=f.querySelector('.pp-msg');
+   const r=await TV.join(f,p.title||p.id,m);if(!r)return;
+   mark(p);f.hidden=true;const dn=w.querySelector('.pp-done');if(r.again)dn.querySelector('.pp-t').textContent='You are already in the family. Thank you for staying with us.';else if(r.welcome)dn.querySelector('.pp-t').insertAdjacentHTML('beforeend',' A welcome email from us is on its way.');dn.hidden=false;};
  };
  if(modal)setTimeout(()=>{if(!document.querySelector('.pp-wrap'))openModal(modal);},Math.max(0,+modal.delay||4)*1000);
+ /* "before you go": armed once they have scrolled and browsed for a few seconds, shown when they head for the exit */
+ if(leave&&leave!==modal){let armed=false,done=false,lastY=scrollY,lastT=performance.now(),maxY=scrollY;
+  const wait=Math.max(3,+leave.delay||8)*1000,arm=()=>{removeEventListener('scroll',first);setTimeout(()=>{armed=true;},wait);},first=()=>arm();
+  addEventListener('scroll',first,{passive:true,once:true});setTimeout(()=>{if(!armed&&document.documentElement.scrollHeight<=innerHeight+40)armed=true;},wait);
+  const busy=()=>document.querySelector('.pp-wrap,dialog[open],[aria-modal="true"],.open[role="dialog"]')||/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')||document.fullscreenElement;
+  const go=()=>{if(!armed||done||busy())return;done=true;openModal(leave);};
+  document.addEventListener('mouseout',e=>{if(!e.relatedTarget&&e.clientY<=8)go();});
+  addEventListener('scroll',()=>{const y=scrollY,t=performance.now();maxY=Math.max(maxY,y);if(lastY-y>140&&t-lastT<320&&maxY>innerHeight*.8)go();if(t-lastT>120){lastY=y;lastT=t;}},{passive:true});}
  if(corner)setTimeout(()=>{const c=document.createElement('div');c.className='pp-corner t-'+(corner.theme||'light');c.setAttribute('role','complementary');c.setAttribute('aria-label',corner.title||'Announcement');
   c.innerHTML=`${corner.img?`<img src="${esc(corner.img)}" alt="">`:''}<div><button type="button" class="pp-x" aria-label="Close">&times;</button><b>${esc(corner.title)}</b>${corner.text?`<p>${esc(corner.text)}</p>`:''}${codeChip(corner)}${btn(corner)}</div>`;
   if(document.getElementById('filmPill'))c.classList.add('lift');document.body.appendChild(c);requestAnimationFrame(()=>requestAnimationFrame(()=>c.classList.add('on')));wire(c,corner);

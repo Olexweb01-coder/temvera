@@ -367,3 +367,30 @@ html{scrollbar-width:thin;scrollbar-color:rgba(20,18,16,.35) transparent}
 @media (prefers-reduced-motion: reduce){.pp-bar.t-gold{animation:none}.pp-card,.pp-corner,.pp-bar{transition:opacity .2s}}
 
 .co-opt{font-weight:400;color:var(--soft)}
+/* the TEMVÉRA family: sign-up box at the top of every footer */
+.fam-w{margin:0 0 46px}
+.fam{position:relative;overflow:hidden;isolation:isolate;display:grid;grid-template-columns:1.05fr 1fr;gap:28px 40px;align-items:center;padding:38px 40px;border-radius:26px;background:var(--ink);color:#EFE6D4}
+.fam::before{content:"";position:absolute;inset:-60%;z-index:-1;background:radial-gradient(circle at 18% 28%,rgba(201,162,79,.32),transparent 38%),radial-gradient(circle at 82% 78%,rgba(138,106,53,.38),transparent 36%);animation:famDrift 16s ease-in-out infinite}
+.fam::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,#f3dfa0,#b38b3e,transparent);background-size:200% 100%;animation:famLine 5s linear infinite}
+@keyframes famDrift{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(4%,-3%) rotate(8deg)}}
+@keyframes famLine{from{background-position:200% 0}to{background-position:-200% 0}}
+.fam-k{margin:0 0 10px;font-size:13px;letter-spacing:.06em;color:#d8bd83}
+.fam h2{margin:0 0 10px;font:500 clamp(26px,3.2vw,38px)/1.12 var(--serif);color:#fff}
+.fam-l>p:last-child{margin:0;color:#c9bba2}
+.fam-in{display:grid;grid-template-columns:1fr auto;gap:10px}
+.fam-in input{font:inherit;font-size:16px;padding:14px 16px;border-radius:14px;border:1px solid rgba(239,230,212,.22);background:rgba(255,255,255,.06);color:#fff;transition:border-color .3s,background .3s}
+.fam-in input::placeholder{color:#a99c86}.fam-in input:focus{outline:none;border-color:#d8bd83;background:rgba(255,255,255,.1)}
+.fam-in input[name=email]{grid-column:1/-1}
+.fam-b{min-height:50px;border-radius:14px;background:linear-gradient(100deg,#b38b3e,#f3dfa0 50%,#c9a24f);background-size:220% 100%;color:var(--ink);font-weight:600;animation:famShine 4s linear infinite}
+@keyframes famShine{to{background-position:-220% 0}}
+.fam-b:hover{transform:translateY(-2px)}
+.fam-m{margin:8px 0 0;min-height:1.2em;font-size:14px;color:#f1c27d}
+.fam-done{display:flex;gap:16px;align-items:center;animation:famIn .7s var(--ease) both}.fam-done p{margin:0}
+.fam-tick svg{width:52px;height:52px;fill:none;stroke:#f3dfa0;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fam-tick circle{stroke-dasharray:151;stroke-dashoffset:151;animation:famDraw .8s var(--ease) forwards}
+.fam-tick path{stroke-dasharray:36;stroke-dashoffset:36;animation:famDraw .5s .6s var(--ease) forwards}
+@keyframes famDraw{to{stroke-dashoffset:0}}@keyframes famIn{from{opacity:0;transform:translateY(12px)}}
+.fam.ok::after{animation-duration:2s}
+.pp-check{margin:0 0 10px}
+@media (max-width:760px){.fam{grid-template-columns:1fr;padding:28px 22px;border-radius:20px}.fam-in{grid-template-columns:1fr}.fam-b{width:100%}}
+@media (prefers-reduced-motion:reduce){.fam::before,.fam::after,.fam-b{animation:none}.fam-tick circle,.fam-tick path{stroke-dashoffset:0;animation:none}}
