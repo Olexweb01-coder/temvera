@@ -31,7 +31,7 @@ export function configProblem(env) {
 }
 
 // ---------- permissions ----------
-export const PERMS = ['orders', 'customers', 'enquiries', 'subscribers', 'products', 'stock', 'codes', 'delivery', 'popups', 'photos', 'store', 'activity'];
+export const PERMS = ['orders', 'customers', 'enquiries', 'subscribers', 'products', 'stock', 'codes', 'delivery', 'popups', 'photos', 'store', 'activity', 'campaigns'];
 export const can = (u, p) => !!u && (u.role === 'owner' || (u.perms || []).includes(p));
 
 // ---------- database ----------
@@ -46,11 +46,17 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS push(endpoint TEXT PRIMARY KEY,staff INTEGER,created INTEGER)`,
   `CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY,v TEXT)`,
   `CREATE TABLE IF NOT EXISTS hits(ip TEXT,kind TEXT,t INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS campaigns(id TEXT PRIMARY KEY,data TEXT,status TEXT,send TEXT,updated INTEGER,sent_at INTEGER,broadcast_id TEXT,reminded INTEGER DEFAULT 0)`,
 ];
+// columns added after the first launch (each runs once; "duplicate column" errors are expected afterwards)
+const ADD = ['orders ADD COLUMN email TEXT', 'subscribers ADD COLUMN email TEXT', 'subscribers ADD COLUMN phone TEXT', 'subscribers ADD COLUMN status TEXT', 'subscribers ADD COLUMN token TEXT', 'subscribers ADD COLUMN confirmed INTEGER DEFAULT 0', 'subscribers ADD COLUMN resend_id TEXT'];
 let ready = false;
 export async function db(env) {
   if (!env.DB) throw new Error('The database is not connected yet: in Cloudflare, add a D1 binding named DB to this project.');
-  if (!ready) { await env.DB.batch(SCHEMA.map(s => env.DB.prepare(s))); try { await env.DB.prepare('ALTER TABLE orders ADD COLUMN email TEXT').run(); } catch { } ready = true; }
+  if (!ready) { await env.DB.batch(SCHEMA.map(s => env.DB.prepare(s))); for (const a of ADD) { try { await env.DB.prepare('ALTER TABLE ' + a).run(); } catch { } }
+    // sign-ups from before the email family: keep them as confirmed members
+    await env.DB.prepare(`UPDATE subscribers SET status='confirmed',confirmed=created,email=CASE WHEN kind='email' THEN contact ELSE '' END,phone=CASE WHEN kind='phone' THEN contact ELSE phone END,token=lower(hex(randomblob(18))) WHERE status IS NULL`).run();
+    ready = true; }
   return env.DB;
 }
 export const all = async (D, sql, ...a) => (await D.prepare(sql).bind(...a).all()).results || [];
@@ -108,8 +114,8 @@ export async function limited(request, env, D, kind, max) {
 }
 
 // ---------- alerts: activity feed, push, email ----------
-const KIND_PERM = { order: 'orders', status: 'orders', enquiry: 'enquiries', subscriber: 'subscribers', stock: 'stock', publish: 'products', staff: null };
-export const DEFAULT_PREFS = { sound: 1, push: { order: 1, enquiry: 1, subscriber: 1, stock: 1, publish: 1, staff: 1, status: 0 }, email: { order: 1, enquiry: 1, subscriber: 0, stock: 1, publish: 0, staff: 1, status: 0 }, alertEmail: '' };
+const KIND_PERM = { order: 'orders', status: 'orders', enquiry: 'enquiries', subscriber: 'subscribers', campaign: 'campaigns', stock: 'stock', publish: 'products', staff: null };
+export const DEFAULT_PREFS = { sound: 1, push: { order: 1, enquiry: 1, subscriber: 1, campaign: 1, stock: 1, publish: 1, staff: 1, status: 0 }, email: { order: 1, enquiry: 1, subscriber: 0, campaign: 1, stock: 1, publish: 0, staff: 1, status: 0 }, alertEmail: '' };
 export const mergePrefs = p => { const d = JSON.parse(JSON.stringify(DEFAULT_PREFS)); if (p) { d.sound = p.sound ?? d.sound; Object.assign(d.push, p.push || {}); Object.assign(d.email, p.email || {}); d.alertEmail = p.alertEmail || ''; } return d; };
 async function people(D) {
   const owner = { id: 0, role: 'owner', perms: PERMS, prefs: mergePrefs(await kvGet(D, 'owner_prefs')) };

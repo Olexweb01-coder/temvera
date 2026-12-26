@@ -1,0 +1,19 @@
+# Once a week (Monday 07:00 Lagos): hands Resend the TEMVÉRA emails due in the coming week.
+# Needs the repository secret CRON_SECRET (the same value as in Cloudflare). See CLOUDFLARE.md, section 2e.
+name: Weekly emails
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Hand this week's emails to Resend
+        env:
+          KEY: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$KEY" ]; then echo "CRON_SECRET is not set yet (CLOUDFLARE.md, section 2e). Nothing sent."; exit 0; fi
+          curl -fsS --max-time 60 -X POST -H "x-cron-key: $KEY" -H "content-type: application/json" -d '{}' https://temvera.shop/api/cron

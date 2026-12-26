@@ -1,5 +1,6 @@
 // Every other admin and website endpoint under /api/.
 import { json, authed, can, sameSite, db, all, one, run, kvGet, kvSet, notify, now, actorName, hashPw, tempPassword, safeEqual, PERMS, mergePrefs, vapid, limited, liveData, customerMail, customerMailReady, teamMailReady, CUSTOMER_MAIL_DEFAULT } from './_lib.js';
+import * as F from './_family.js';
 
 const S = (v, n) => String(v ?? '').trim().slice(0, n);
 const naira = n => '\u20a6' + Number(n || 0).toLocaleString('en-NG');
@@ -15,6 +16,9 @@ export async function onRequest(context) {
     if (route === 'order' && m === 'POST') return await publicOrder(context, D);
     if (route === 'enquiry' && m === 'POST') return await publicEnquiry(context, D);
     if (route === 'subscribe' && m === 'POST') return await publicSubscribe(context, D);
+    if (route === 'unsub' && m === 'GET') return await F.unsub(context, D);
+    if (route === 'resend-webhook' && m === 'POST') return await F.webhook(context, D);
+    if (route === 'cron' && m === 'POST') return await F.weekly(context, D);
 
     // ---------------- admin ----------------
     const u = await authed(request, env);
@@ -73,14 +77,28 @@ export async function onRequest(context) {
     }
     if (route === 'subscribers') {
       need('subscribers');
-      if (m === 'POST' && body.action === 'delete') { await run(D, 'DELETE FROM subscribers WHERE id=?', +body.id); return json({ ok: true }); }
-      const rows = await all(D, 'SELECT * FROM subscribers ORDER BY created DESC LIMIT 5000');
+      if (m === 'POST' && body.action === 'delete') { await F.removeMember(env, D, +body.id); return json({ ok: true }); }
+      const rows = await F.members(D);
       if (q.get('csv')) {
-        const c = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-        const csv = 'Contact,Type,Name,Signed up,Source\n' + rows.map(r => [r.contact, r.kind, r.name, new Date(r.created).toISOString(), r.source].map(c).join(',')).join('\n');
-        return new Response(csv, { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="temvera-subscribers.csv"', 'cache-control': 'no-store' } });
+        const cell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const csv = 'Joined,Email,WhatsApp,Name,Source,Status\n' + rows.map(r => [new Date(r.created).toISOString().slice(0, 10), r.email, r.phone, r.name, r.source, r.status].map(cell).join(',')).join('\n');
+        return new Response(csv, { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="temvera-family.csv"', 'cache-control': 'no-store' } });
       }
-      return json({ subscribers: rows });
+      return json({ subscribers: rows, stats: await F.familyStats(D), settings: can(u, 'campaigns') ? await F.family(D) : null, ready: customerMailReady(env) });
+    }
+    if (route === 'campaigns') {
+      need('campaigns');
+      if (m === 'GET') return json({ campaigns: await F.catchUp(context, D, await F.campaigns(D)), settings: await F.family(D), stats: await F.familyStats(D), ready: customerMailReady(env), cron: !!env.CRON_SECRET, products: (await liveData(request, env).catch(() => ({ all: [] }))).all.filter(p => !p.hidden).map(p => ({ id: p.id, name: p.name, price: p.price, isNew: !!p.isNew })) });
+      const a = body.action;
+      if (a === 'settings') return json({ ok: true, settings: await F.saveFamily(D, body.settings || {}) });
+      if (a === 'save') { const c = await F.saveCampaign(context, D, body.campaign || {}); await notify(env, context, D, { kind: 'campaign', title: `Newsletter saved: ${c.subject}`, detail: `Sends ${c.send} at ${c.time}${c.on ? (c.queued ? ' (already handed to Resend)' : '') : ' (paused)'}. By ${actorName(u)}.`, actor: actorName(u) }); return json({ ok: true, campaign: c }); }
+      if (a === 'skip') { await F.setCampaign(context, D, S(body.id, 60), 'skipped'); return json({ ok: true }); }
+      if (a === 'restore') { await F.setCampaign(context, D, S(body.id, 60), 'planned'); return json({ ok: true }); }
+      if (a === 'delete') { await F.setCampaign(context, D, S(body.id, 60), 'skipped'); await run(D, "DELETE FROM campaigns WHERE id=? AND id LIKE 'custom-%'", S(body.id, 60)); return json({ ok: true }); }
+      if (a === 'preview') return new Response(await F.previewCampaign(context, body.campaign || {}), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+      if (a === 'test') { await F.testCampaign(context, body.campaign || {}, S(body.to, 200)); return json({ ok: true }); }
+      if (a === 'sendnow') { const r = await F.sendNow(context, D, S(body.id, 60)); await notify(env, context, D, { kind: 'campaign', title: 'Newsletter sent now', detail: `Sent to the family list by ${actorName(u)}.`, actor: actorName(u) }); return json({ ok: true, ...r }); }
+      return json({ error: 'Unknown action.' }, 400);
     }
     if (route === 'mail') {
       if (!can(u, 'store')) return json({ error: 'You do not have access to this.' }, 403);
@@ -115,7 +133,7 @@ export async function onRequest(context) {
   }
 }
 
-const KIND = { order: 'orders', status: 'orders', enquiry: 'enquiries', subscriber: 'subscribers', stock: 'stock', publish: null, staff: null };
+const KIND = { order: 'orders', status: 'orders', enquiry: 'enquiries', subscriber: 'subscribers', campaign: 'campaigns', stock: 'stock', publish: null, staff: null };
 const visible = (u, kind) => u.role === 'owner' || (KIND[kind] ? can(u, KIND[kind]) : kind === 'publish');
 
 // ---------------- signed-in person: profile, password, alert settings ----------------
@@ -193,7 +211,7 @@ async function dashboard(D, u) {
     out.states = await all(D, `SELECT state, COUNT(*) AS n FROM orders WHERE ${live} AND created>=? GROUP BY state ORDER BY n DESC LIMIT 5`, t - 30 * day);
   }
   if (can(u, 'enquiries')) out.enquiries = (await one(D, `SELECT COUNT(*) AS n FROM enquiries WHERE status='new'`)).n;
-  if (can(u, 'subscribers')) out.subscribers = await one(D, 'SELECT COUNT(*) AS n, SUM(CASE WHEN created>=? THEN 1 ELSE 0 END) AS week FROM subscribers', t - 7 * day);
+  if (can(u, 'subscribers')) out.subscribers = await one(D, "SELECT COUNT(*) AS n, SUM(CASE WHEN confirmed>=? THEN 1 ELSE 0 END) AS week FROM subscribers WHERE status='confirmed'", t - 7 * day);
   out.activity = (await all(D, 'SELECT * FROM activity ORDER BY id DESC LIMIT 30')).filter(a => visible(u, a.kind)).slice(0, 8);
   return out;
 }
@@ -241,12 +259,6 @@ async function publicSubscribe(context, D) {
   const { request, env } = context;
   if (await limited(request, env, D, 'subscribe', 6)) return json({ error: 'Please try again later.' }, 429);
   const b = await request.json().catch(() => null);
-  if (!b || b.website) return json({ ok: true });
-  const contact = S(b.contact, 120).toLowerCase(), isMail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contact), digits = contact.replace(/\D/g, '');
-  if (!isMail && digits.length < 10) return json({ error: 'Please enter a valid email or phone number.' }, 400);
-  const value = isMail ? contact : digits;
-  if (await one(D, 'SELECT id FROM subscribers WHERE contact=?', value)) return json({ ok: true, again: true });
-  await run(D, 'INSERT INTO subscribers(created,contact,kind,name,source) VALUES(?,?,?,?,?)', now(), value, isMail ? 'email' : 'phone', S(b.name, 80), S(b.source, 60));
-  await notify(env, context, D, { kind: 'subscriber', title: 'New subscriber', detail: `${isMail ? value : value.replace(/(\d{4})\d+(\d{3})/, '$1•••$2')} signed up${b.source ? ' from "' + S(b.source, 60) + '"' : ''}.`, actor: 'Website' });
-  return json({ ok: true });
+  if (!b || b.website) return json({ ok: true }); // the hidden "website" field catches bots
+  return F.subscribe(context, D, b);
 }
