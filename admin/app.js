@@ -10,9 +10,9 @@ const BRAND = /^img\/(app-192|app-512|apple-touch|fav-32|icon|wordmark)\./;
 const DRAFT = 'tv_admin_draft';
 const EDIT = ['products', 'stock', 'codes', 'delivery', 'popups', 'photos', 'store'];
 const STATUSES = [['new', 'New'], ['confirmed', 'Confirmed'], ['paid', 'Paid'], ['shipped', 'Shipped'], ['delivered', 'Delivered'], ['cancelled', 'Cancelled']];
-const PERM_LABEL = { orders: 'Orders', customers: 'Customers', enquiries: 'Enquiries', subscribers: 'Subscribers', products: 'Products and photos', stock: 'Stock levels only', codes: 'Discount codes', delivery: 'Delivery fees', popups: 'Popups and announcements', photos: 'Site photos', store: 'Store settings', activity: 'Activity log' };
-const KIND_ICON = { order: '🛍️', status: '📦', enquiry: '💬', subscriber: '✉️', stock: '⚠️', publish: '✨', staff: '👤' };
-const KIND_LINK = { order: 'orders', status: 'orders', enquiry: 'enquiries', subscriber: 'subscribers', stock: 'products', publish: 'activity', staff: 'staff' };
+const PERM_LABEL = { orders: 'Orders', customers: 'Customers', enquiries: 'Enquiries', subscribers: 'Email family list', campaigns: 'Newsletters (special-day emails)', products: 'Products and photos', stock: 'Stock levels only', codes: 'Discount codes', delivery: 'Delivery fees', popups: 'Popups and announcements', photos: 'Site photos', store: 'Store settings', activity: 'Activity log' };
+const KIND_ICON = { order: '🛍️', status: '📦', enquiry: '💬', subscriber: '✉️', campaign: '📅', stock: '⚠️', publish: '✨', staff: '👤' };
+const KIND_LINK = { order: 'orders', status: 'orders', enquiry: 'enquiries', subscriber: 'subscribers', campaign: 'campaigns', stock: 'products', publish: 'activity', staff: 'staff' };
 
 let ME = null, PREFS = null, EMAIL_READY = false;
 let S = null, orig = '';
@@ -92,11 +92,12 @@ const I = {
   codes: '<path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/>', delivery: '<path d="M2 6h12v10H2zM14 10h4l3 3v3h-7z"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>', popups: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h8"/>',
   photos: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/>', staff: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.4 4.2-7 8-7s7 2.6 8 7"/>', activity: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
   settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  campaigns: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M12 13l1 2 2 .3-1.5 1.4.4 2-1.9-1-1.9 1 .4-2L9 15.3l2-.3z"/>',
   account: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
 };
 const NAV = [
   ['Overview', [['dashboard', 'Dashboard', null]]],
-  ['Sales', [['orders', 'Orders', 'orders'], ['customers', 'Customers', 'customers'], ['enquiries', 'Enquiries', 'enquiries'], ['subscribers', 'Subscribers', 'subscribers']]],
+  ['Sales', [['orders', 'Orders', 'orders'], ['customers', 'Customers', 'customers'], ['enquiries', 'Enquiries', 'enquiries'], ['subscribers', 'Email family', 'subscribers'], ['campaigns', 'Newsletters', 'campaigns']]],
   ['Catalogue', [['products', 'Products', ['products', 'stock']], ['codes', 'Discount codes', 'codes'], ['delivery', 'Delivery fees', 'delivery']]],
   ['Website', [['popups', 'Popups & announcements', 'popups'], ['photos', 'Site photos', 'photos']]],
   ['Team', [['staff', 'Staff', 'owner'], ['activity', 'Activity', 'activity']]],
@@ -122,7 +123,7 @@ $('#out').onclick = async () => { if (dirty() && !confirm('You have unpublished 
 const qp = k => new URLSearchParams(location.hash.split('?')[1] || '').get(k);
 
 async function render() {
-  const fn = { dashboard: rDash, orders: rOrders, customers: rCustomers, enquiries: rEnquiries, subscribers: rSubs, products: rProducts, codes: rCodes, delivery: rDelivery, popups: rPopups, photos: rPhotos, staff: rStaff, activity: rActivity, settings: rSettings, account: rAccount }[view];
+  const fn = { dashboard: rDash, orders: rOrders, customers: rCustomers, enquiries: rEnquiries, subscribers: rSubs, campaigns: rCamps, products: rProducts, codes: rCodes, delivery: rDelivery, popups: rPopups, photos: rPhotos, staff: rStaff, activity: rActivity, settings: rSettings, account: rAccount }[view];
   try { await fn(); } catch (e) { $('#main').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
 }
 async function needStore() {
@@ -214,7 +215,7 @@ async function rDash() {
     <a class="tile" href="#orders" style="animation-delay:120ms"><small>Last 7 days</small><div class="big" data-n="${d.week.v}" data-money="1">₦0</div><div class="sub">${d.week.n} orders</div></a>
     <a class="tile" href="#orders" style="animation-delay:180ms"><small>Last 30 days</small><div class="big" data-n="${d.month.v}" data-money="1">₦0</div><div class="sub">${d.month.n} orders</div></a>` : ''}
     ${d.enquiries != null ? `<a class="tile" href="#enquiries" style="animation-delay:240ms"><small>New enquiries</small><div class="big" data-n="${d.enquiries}">0</div><div class="sub">waiting for a reply</div></a>` : ''}
-    ${d.subscribers ? `<a class="tile" href="#subscribers" style="animation-delay:300ms"><small>Subscribers</small><div class="big" data-n="${d.subscribers.n || 0}">0</div><div class="sub">+${d.subscribers.week || 0} this week</div></a>` : ''}
+    ${d.subscribers ? `<a class="tile" href="#subscribers" style="animation-delay:300ms"><small>Email family</small><div class="big" data-n="${d.subscribers.n || 0}">0</div><div class="sub">+${d.subscribers.week || 0} this week</div></a>` : ''}
     ${S ? `<a class="tile" href="#products" style="animation-delay:360ms"><small>Low stock</small><div class="big" data-n="${low.length}">0</div><div class="sub">at ${S.data.settings.lowStock} or fewer left</div></a>` : ''}
   </div>
   <div class="grid2"><div>${days}
@@ -290,16 +291,119 @@ async function rEnquiries() {
     d.showModal(); };
 }
 
-// ---------- subscribers ----------
+// ---------- email family (sign-ups) ----------
+let SF = 'confirmed', SQ = '';
+const SSTAT = { confirmed: 'Member', pending: 'Waiting to confirm', unsubscribed: 'Unsubscribed' };
 async function rSubs() {
-  const r = await api('subscribers');
-  $('#main').innerHTML = `<div class="bar"><p class="note" style="margin:0;flex:1">People who signed up through a sign-up popup. ${r.subscribers.length} in total.</p><a class="btn ghost" href="/api/subscribers?csv=1">Download as spreadsheet (CSV)</a></div>
-  ${r.subscribers.length ? `<table><thead><tr><th>Contact</th><th>Type</th><th>From</th><th>Signed up</th><th></th></tr></thead><tbody>${r.subscribers.map(s => `<tr><td><b>${esc(s.contact)}</b></td><td>${s.kind}</td><td>${esc(s.source || '')}</td><td>${ago(s.created)}</td><td><button class="lnk" data-del="${s.id}">Remove</button></td></tr>`).join('')}</tbody></table>` : '<div class="empty">No subscribers yet. Turn on a sign-up popup in Popups & announcements.</div>'}`;
-  const tb = $('#main').querySelector('tbody'); if (tb) tb.onclick = async e => { const b = e.target.closest('[data-del]'); if (!b || !confirm('Remove this subscriber?')) return; await post('subscribers', { action: 'delete', id: +b.dataset.del }); rSubs(); };
+  const r = await api('subscribers'), L = r.subscribers, st = r.stats || {};
+  const n = k => L.filter(x => x.status === k).length;
+  const show = L.filter(x => (SF === 'all' || x.status === SF) && (!SQ || [x.email, x.phone, x.name].join(' ').toLowerCase().includes(SQ)));
+  const f = r.settings;
+  $('#main').innerHTML = `${r.ready ? '' : '<div class="warnbox">Emails to the family cannot go out yet: Resend is not set up in Cloudflare. Sign-ups are still saved.</div>'}
+  <p class="note">People who asked to hear from TEMVÉRA: from the sign-up popup, the box at the bottom of every page, or checkout. They join straight away and get a welcome email from us at once. A WhatsApp number is optional.</p>
+  <div class="tiles fam">
+   <div class="tile"><small>Members by email</small><div class="big" data-n="${st.emails || 0}">0</div><div class="sub">+${st.week || 0} this week</div></div>
+   <div class="tile"><small>With a WhatsApp number</small><div class="big" data-n="${st.phones || 0}">0</div><div class="sub">optional on sign-up</div></div>
+   <div class="tile"><small>Unsubscribed</small><div class="big" data-n="${st.left || 0}">0</div><div class="sub">never emailed again</div></div>
+  </div>
+  ${f ? `<div class="panel"><h3>How often we write</h3><p class="note">Every newsletter you plan goes out on its own date, however many fall in one week. These settings cover the emails that go out by themselves.</p>
+   <form id="famf" class="famset">
+    <label>Usual send time (Lagos)<input name="time" type="time" value="${esc(f.time)}" style="max-width:220px"></label>
+    <div class="sw"><span><b>Welcome email</b><br><small class="note">Goes out the moment someone confirms.</small></span><input type="checkbox" name="welcomeOn" ${f.welcomeOn ? 'checked' : ''}></div>
+    <label>Welcome gift code in that email (optional, must exist in Discount codes)<input name="welcomeCode" maxlength="20" value="${esc(f.welcomeCode)}" placeholder="FAMILY5" style="text-transform:uppercase"></label>
+    <div class="sw"><span><b>"New in the house" emails</b><br><small class="note">Sent by itself when pieces marked New arrive, with their photos.</small></span><input type="checkbox" name="newinOn" ${f.newinOn ? 'checked' : ''}></div>
+    <div class="row2"><label>At most once every<select name="newinEvery">${[7, 14, 21, 30].map(d => `<option value="${d}"${f.newinEvery === d ? ' selected' : ''}>${d} days</option>`).join('')}</select></label>
+    <label>Only when at least<select name="newinMin">${[1, 2, 3, 4].map(d => `<option value="${d}"${f.newinMin === d ? ' selected' : ''}>${d} new piece${d > 1 ? 's' : ''}</option>`).join('')}</select></label></div>
+    <div class="sw"><span><b>"One year with us" email</b><br><small class="note">A thank-you on the day each member has been with us for a year.</small></span><input type="checkbox" name="yearOn" ${f.yearOn ? 'checked' : ''}></div>
+    <div class="bar" style="justify-content:flex-end;margin:4px 0 0"><button class="btn">Save</button></div>
+   </form></div>` : ''}
+  <div class="chips">${[['confirmed', 'Members', n('confirmed')], ['unsubscribed', 'Unsubscribed', n('unsubscribed')], ['all', 'All', L.length]].map(([k, l, c]) => `<button class="chip" data-f="${k}" aria-pressed="${SF === k}">${l}<b>${c}</b></button>`).join('')}</div>
+  <div class="bar"><input id="sq" type="search" placeholder="Search by email, number or name" value="${esc(SQ)}"><a class="btn ghost" href="/api/subscribers?csv=1">Download list (CSV)</a></div>
+  ${show.length ? `<table><thead><tr><th>Email</th><th>WhatsApp</th><th>From</th><th>Joined</th><th>Status</th><th></th></tr></thead><tbody>${show.map(x => `<tr><td><b>${esc(x.email || '—')}</b>${x.name ? `<br><small class="note">${esc(x.name)}</small>` : ''}</td><td>${x.phone ? `<a class="lnk" href="https://wa.me/${esc(x.phone.replace(/^0/, '234'))}" target="_blank" rel="noopener">${esc(x.phone)}</a>` : '<span class="note">—</span>'}</td><td>${esc(x.source || '')}</td><td>${ago(x.confirmed || x.created)}</td><td><span class="st ${x.status === 'confirmed' ? 'delivered' : x.status === 'pending' ? 'new' : 'cancelled'}">${SSTAT[x.status] || x.status}</span></td><td><button class="lnk" data-del="${x.id}">Remove</button></td></tr>`).join('')}</tbody></table>` : `<div class="empty">${L.length ? 'Nobody here.' : 'No one yet. Sign-ups from the website appear here.'}</div>`}`;
+  countUp($('#main'));
+  $('#main').querySelector('.chips').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { SF = b.dataset.f; rSubs(); } };
+  $('#sq').oninput = e => { SQ = e.target.value.toLowerCase(); const p = e.target.selectionStart; rSubs().then(() => { const i = $('#sq'); i.focus(); i.setSelectionRange(p, p); }); };
+  const ff = $('#famf'); if (ff) ff.onsubmit = async e => { e.preventDefault(); const el = ff.elements; try { await post('campaigns', { action: 'settings', settings: { time: el.time.value, welcomeOn: el.welcomeOn.checked, welcomeCode: el.welcomeCode.value, newinOn: el.newinOn.checked, newinEvery: +el.newinEvery.value, newinMin: +el.newinMin.value, yearOn: el.yearOn.checked } }); toast('Saved.'); } catch (er) { toast(er.message, 6000); } };
+  const tb = $('#main').querySelector('tbody'); if (tb) tb.onclick = async e => { const b = e.target.closest('[data-del]'); if (!b || !confirm('Remove this person from the family list? They will not get any more newsletters.')) return; try { await post('subscribers', { action: 'delete', id: +b.dataset.del }); rSubs(); } catch (er) { toast(er.message); } };
 }
 
-// ---------- products ----------
-let q = '', roomF = '', lowF = false;
+// ---------- newsletters (special days, new in) ----------
+const CGROUP = { global: 'Gifting days', nigeria: 'Nigerian days', faith: 'Faith celebrations', temvera: 'TEMVÉRA days', custom: 'Your own' };
+const CSTAT = { planned: ['sched', 'Planned'], off: ['off', 'Paused'], ready: ['live', 'Ready to send'], sent: ['delivered', 'Sent'], skipped: ['ended', 'Skipped'], missed: ['ended', 'Missed'] };
+const isSent = c => c.status === 'queued' && c.sent_at && c.sent_at <= Date.now() + 120e3;
+const lagosDay = () => new Date(Date.now() + 3600e3).toISOString().slice(0, 10);
+const dayDiff = d => Math.round((Date.parse(d + 'T00:00:00Z') - Date.parse(lagosDay() + 'T00:00:00Z')) / 864e5);
+const nice = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-NG', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+let CF = 'upcoming', CD = null;
+async function rCamps() {
+  const r = CD = await api('campaigns'), f = r.settings, today = lagosDay();
+  const state = c => c.status === 'planned' && !c.on ? 'off' : c.status === 'queued' ? (isSent(c) ? 'sent' : 'ready') : c.status;
+  const L = r.campaigns.filter(c => CF === 'upcoming' ? c.send >= today && !isSent(c) && c.status !== 'skipped' : CF === 'sent' ? isSent(c) || ['skipped', 'missed'].includes(c.status) : c.group === CF);
+  const next = r.campaigns.find(c => c.on && (c.status === 'planned' || (c.status === 'queued' && !isSent(c))) && c.send >= today);
+  const months = {}; for (const c of L) (months[c.send.slice(0, 7)] = months[c.send.slice(0, 7)] || []).push(c);
+  $('#main').innerHTML = `${r.ready ? '' : '<div class="warnbox">Newsletters cannot go out yet: Resend is not set up in Cloudflare.</div>'}${r.cron ? '' : '<div class="warnbox">The weekly sender is not connected yet, so planned emails do not go out by themselves. Follow "Weekly newsletter sender" in the setup guide (CLOUDFLARE.md).</div>'}
+  <p class="note">Emails for the days that matter, already written in TEMVÉRA's voice. Each one goes out by itself on its send date and time, to everyone in the Email family, however many fall in the same week. Every Monday you get one alert listing the emails going out in the days ahead, so there is time to change the words, choose the pieces, pause or skip any of them.</p>
+  ${next ? `<div class="nextup"><div><small>Next to go out</small><h3>${esc(next.subject)}</h3><p>${esc(next.occasion)} · ${nice(next.send)} at ${esc(next.time)} · to ${r.stats.emails || 0} member${r.stats.emails === 1 ? '' : 's'}</p></div><div class="nu-c"><b data-n="${Math.max(0, dayDiff(next.send))}">0</b><span>day${dayDiff(next.send) === 1 ? '' : 's'}</span></div><button class="btn gold" data-ed="${next.id}">Open</button></div>` : ''}
+  <div class="bar cbar"><div class="chips" style="margin:0;flex:1">${[['upcoming', 'Coming up'], ...Object.entries(CGROUP), ['sent', 'Sent and skipped']].map(([k, l]) => `<button class="chip" data-f="${k}" aria-pressed="${CF === k}">${l}</button>`).join('')}</div><button class="btn" id="newCamp">New email</button></div>
+  ${L.length ? Object.entries(months).map(([m, list]) => `<div class="cal"><h4>${new Date(m + '-15T12:00:00Z').toLocaleDateString('en-NG', { month: 'long', year: 'numeric', timeZone: 'UTC' })}</h4><div class="panel"><div class="list">${list.map(c => { const [k, l] = CSTAT[state(c)] || ['off', c.status]; const dd = dayDiff(c.send); return `<button class="row cr" data-ed="${c.id}"><span class="cd"><b>${c.send.slice(8)}</b><small>${new Date(c.send + 'T12:00:00Z').toLocaleDateString('en-NG', { weekday: 'short', timeZone: 'UTC' })}</small></span><span class="m"><b>${esc(c.subject)}</b><small>${esc(c.occasion)}${c.day && c.day !== c.send ? ` (on ${nice(c.day).replace(/ \d{4}$/, '')})` : ''} · ${CGROUP[c.group] || 'Your own'}${c.confirm ? ' · <i class="flag">check the date</i>' : ''}</small></span><span class="r">${(c.status === 'planned' || state(c) === 'ready') && c.on && dd >= 0 && dd <= 3 ? `<span class="soon">${dd === 0 ? 'today' : 'in ' + dd + 'd'}</span>` : ''}<span class="st ${k}">${l}</span></span></button>`; }).join('')}</div></div></div>`).join('') : '<div class="empty">Nothing here.</div>'}`;
+  countUp($('#main'));
+  $('#main').querySelector('.chips').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { CF = b.dataset.f; rCamps(); } };
+  $('#main').onclick = e => { const b = e.target.closest('[data-ed]'); if (b) editCamp(r.campaigns.find(c => c.id === b.dataset.ed)); };
+  $('#newCamp').onclick = () => { const d = new Date(Date.now() + 3600e3 + 7 * 864e5).toISOString().slice(0, 10); editCamp({ id: '', group: 'custom', occasion: '', day: d, send: d, time: f.time, subject: '', preheader: '', heading: '', body: '', code: '', btn: 'Visit the shop', link: '/shop', products: [], on: 1, status: 'planned' }); };
+  const open = qp('open'); if (open) { history.replaceState(null, '', '#campaigns'); const c = r.campaigns.find(x => x.id === open); if (c) editCamp(c); }
+}
+async function previewHTML(c) {
+  const res = await fetch('/api/campaigns', { method: 'POST', credentials: 'same-origin', headers: { 'x-tv': '1', 'content-type': 'application/json' }, body: JSON.stringify({ action: 'preview', campaign: c }) });
+  if (!res.ok) { let j = {}; try { j = await res.json(); } catch { } throw new Error(j.error || 'Preview failed.'); }
+  return res.text();
+}
+function editCamp(c0) {
+  const c = clone(c0), d = $('#dlg'), locked = isSent(c), P = CD.products, isNew = !c.id;
+  c.products = c.products || [];
+  d.classList.add('wide');
+  d.innerHTML = `<form method="dialog" id="cf"><div class="dh"><h3>${isNew ? 'New email' : esc(c.occasion || 'Email')}</h3><button class="lnk" value="cancel" formnovalidate>Close</button></div><div class="db ced">
+   <div class="cform">
+    ${locked ? `<div class="okbox">Sent to the family${c.sent_at ? ' on ' + when(c.sent_at) : ''}. It can no longer be changed.</div>` : ''}
+    ${c.status === 'queued' && !locked ? `<div class="okbox">Ready: it goes out on ${nice(c.send)} at ${esc(c.time)}. Anything you change and save replaces it.</div>` : ''}
+    ${c.confirm ? '<div class="warnbox">This day follows the moon. Check the date when it is announced and move the send date if needed.</div>' : ''}
+    <label>Name of the day<input name="occasion" maxlength="80" value="${esc(c.occasion)}" placeholder="Mid-year sale"></label>
+    <div class="row2"><label>Send on<input name="send" type="date" value="${esc(c.send)}" required></label><label>At (Lagos time)<input name="time" type="time" value="${esc(c.time)}"></label></div>
+    <label>Subject line<input name="subject" maxlength="150" value="${esc(c.subject)}" required></label>
+    <label>Preview text <span class="hint">(the grey line inboxes show after the subject)</span><input name="preheader" maxlength="150" value="${esc(c.preheader)}"></label>
+    <label>Headline<input name="heading" maxlength="120" value="${esc(c.heading)}" required></label>
+    <label>Message <span class="hint">(a blank line starts a new paragraph; the email greets each person by name)</span><textarea name="body" rows="7" maxlength="3000">${esc(c.body)}</textarea></label>
+    <div class="row2"><label>Discount code to show (optional)<input name="code" maxlength="20" value="${esc(c.code)}" style="text-transform:uppercase"></label><label>Button text<input name="btn" maxlength="40" value="${esc(c.btn)}"></label></div>
+    <label>Button goes to<input name="link" value="${esc(c.link)}" placeholder="/shop or /shop#fragrance"></label>
+    <div><label>Pieces to show (up to 4) <span class="hint">None chosen: the newest pieces are shown.</span></label><input id="pq" type="search" placeholder="Search pieces" style="margin:6px 0"><div class="picks" id="picks"></div></div>
+    <label class="chk"><input type="checkbox" name="on" ${c.on ? 'checked' : ''}> Send this email</label>
+    <div class="testrow"><input id="tto" type="email" placeholder="Your email for a test" value="${esc(localStorage.getItem('tv_test_to') || '')}"><button type="button" class="btn ghost sm" id="ctest">Send me a test</button></div>
+   </div>
+   <div class="cprev"><div class="ph"><span>Preview</span><span class="hint" id="pvst"></span></div><div class="pin"><div class="inbox"><b>TEMVÉRA</b><span id="ib"></span></div><iframe id="cpv" title="Email preview" sandbox=""></iframe></div></div>
+  </div><div class="df">${locked || isNew ? '<span></span>' : `<span style="display:flex;gap:8px;flex-wrap:wrap">${c.status === 'skipped' || c.status === 'missed' ? '<button type="button" class="btn ghost" id="crest">Put back on the calendar</button>' : '<button type="button" class="btn ghost" id="cskip">Skip this one</button>'}${c.group === 'custom' ? '<button type="button" class="btn danger" id="cdel">Delete</button>' : ''}<button type="button" class="btn ghost" id="cnow">Send now</button></span>`}${locked ? '' : '<button class="btn" value="save">Save</button>'}</div></form>`;
+  const f = d.querySelector('#cf'), el = f.elements;
+  if (locked) f.querySelectorAll('input,textarea,select').forEach(x => { if (x.id !== 'tto') x.disabled = true; });
+  const val = () => ({ ...c, occasion: el.occasion.value, send: el.send.value, day: c.group === 'custom' ? el.send.value : c.day, time: el.time.value, subject: el.subject.value, preheader: el.preheader.value, heading: el.heading.value, body: el.body.value, code: el.code.value.toUpperCase(), btn: el.btn.value, link: el.link.value, products: c.products, on: el.on.checked ? 1 : 0 });
+  const drawPicks = () => {
+    const q = $('#pq').value.toLowerCase(), list = P.filter(p => c.products.includes(p.id) || !q || p.name.toLowerCase().includes(q)).sort((a, b) => c.products.includes(b.id) - c.products.includes(a.id) || b.isNew - a.isNew).slice(0, 24);
+    $('#picks').innerHTML = list.map(p => `<label class="pick${c.products.includes(p.id) ? ' on' : ''}"><input type="checkbox" value="${p.id}" ${c.products.includes(p.id) ? 'checked' : ''} ${locked ? 'disabled' : ''}><img src="${imgURL('img/' + p.id + '-s.jpg')}" alt=""><span>${esc(p.name)}<small>${naira(p.price)}${p.isNew ? ' · new' : ''}</small></span></label>`).join('') || '<p class="note">No pieces found.</p>';
+  };
+  let pt; const refresh = () => { clearTimeout(pt); $('#pvst').textContent = 'updating…'; pt = setTimeout(async () => { const v = val(); $('#ib').innerHTML = `<b>${esc(v.subject || 'Subject')}</b> ${esc(v.preheader)}`; try { $('#cpv').srcdoc = await previewHTML(v); $('#pvst').textContent = 'as a member will see it'; } catch (e) { $('#pvst').textContent = e.message; } }, 350); };
+  $('#pq').oninput = drawPicks;
+  $('#picks').onchange = e => { const id = e.target.value; if (e.target.checked) { if (c.products.length >= 4) { e.target.checked = false; toast('Up to 4 pieces.'); return; } c.products.push(id); } else c.products = c.products.filter(x => x !== id); drawPicks(); refresh(); };
+  f.oninput = e => { if (e.target.id !== 'pq' && e.target.id !== 'tto') refresh(); };
+  drawPicks(); refresh();
+  d.querySelector('#ctest').onclick = async () => { const to = $('#tto').value.trim(); localStorage.setItem('tv_test_to', to); try { busy('Sending a test…'); await post('campaigns', { action: 'test', campaign: val(), to }); toast('Test sent to ' + to + '.'); } catch (e) { toast(e.message, 6000); } finally { busy(); } };
+  const act = async (a, msg, ask) => { if (ask && !confirm(ask)) return; try { busy('One moment…'); await post('campaigns', { action: a, id: c.id }); d.close(); toast(msg); rCamps(); } catch (e) { toast(e.message, 6000); } finally { busy(); } };
+  const b = id => d.querySelector(id);
+  b('#cskip') && (b('#cskip').onclick = () => act('skip', 'Skipped. It will not go out.', 'Skip this email? It will not go out this time.'));
+  b('#crest') && (b('#crest').onclick = async () => { await act('restore', 'Back on the calendar.'); });
+  b('#cdel') && (b('#cdel').onclick = () => act('delete', 'Deleted.', 'Delete this email?'));
+  b('#cnow') && (b('#cnow').onclick = async () => { if (!confirm(`Send "${el.subject.value}" to the whole family now?`)) return; try { busy('Sending…'); await post('campaigns', { action: 'save', campaign: val() }); await post('campaigns', { action: 'sendnow', id: c.id }); d.close(); toast('Sent to the family.'); rCamps(); } catch (e) { toast(e.message, 7000); } finally { busy(); } });
+  f.onsubmit = async e => { if (e.submitter && e.submitter.value === 'cancel') return; e.preventDefault(); try { await post('campaigns', { action: 'save', campaign: val() }); d.close(); toast('Saved.'); rCamps(); } catch (er) { toast(er.message, 6000); } };
+  d.addEventListener('close', () => d.classList.remove('wide'), { once: true });
+  d.showModal();
+}
+
 const roomName = id => (S.data.rooms.find(r => r[0] === id) || [, id])[1];
 async function rProducts() {
   await needStore(); if (qp('low')) lowF = true;
@@ -447,11 +551,12 @@ function editPopup(i) {
    <label>Text (optional)<textarea name="text" rows="2" maxlength="400">${esc(p.text)}</textarea></label>
    <div class="row2"><label>Button text (optional)<input name="btn" maxlength="40" value="${esc(p.btn)}"></label><label data-for="center bar corner">Button goes to<input name="link" value="${esc(p.link)}" placeholder="shop.html or https://…"></label></div>
    <div class="row2"><label>Discount code to show (optional)<input name="code" maxlength="20" value="${esc(p.code)}" style="text-transform:uppercase"></label><label data-for="bar">Countdown to (optional, Lagos time)<input name="countTo" type="datetime-local" value="${p.countTo ? lagosInput(p.countTo) : ''}"></label></div>
-   <div data-for="signup" class="row2"><label>Ask for<select name="ask">${[['both', 'Email or phone'], ['email', 'Email'], ['phone', 'Phone number']].map(([k, v]) => `<option value="${k}"${p.ask === k ? ' selected' : ''}>${v}</option>`).join('')}</select></label><label>Thank-you message<input name="thanks" maxlength="200" value="${esc(p.thanks || '')}" placeholder="You are on the list. Here is your code:"></label></div>
+   <div data-for="signup" class="row2"><label>Ask for<select name="ask">${[['both', 'Email, WhatsApp number optional'], ['email', 'Email only'], ['phone', 'WhatsApp number only']].map(([k, v]) => `<option value="${k}"${p.ask === k ? ' selected' : ''}>${v}</option>`).join('')}</select></label><label>Thank-you message<input name="thanks" maxlength="200" value="${esc(p.thanks || '')}" placeholder="You are on the list. Here is your code:"></label></div>
    <div data-for="center signup corner"><label>Picture (optional)</label><div style="display:flex;gap:10px;align-items:center;margin-top:6px"><button type="button" class="btn ghost sm" id="popImg">${p.img ? 'Replace picture' : 'Add picture'}</button>${p.img ? '<button type="button" class="lnk" id="popImgX">Remove picture</button>' : ''}</div></div>
    <div class="row2"><label>Starts (Lagos time)<input name="from" type="datetime-local" value="${lagosInput(p.from)}"></label><label>Ends (Lagos time)<input name="until" type="datetime-local" value="${lagosInput(p.until)}"></label></div>
    <div><label>Show on</label><div class="perms" style="margin-top:6px">${PAGES.map(([k, v]) => `<label class="chk"><input type="checkbox" name="pg" value="${k}" ${(p.pages || []).includes(k) ? 'checked' : ''}> ${v}</label>`).join('')}</div></div>
    <div class="row2"><label data-for="center signup corner">How often each visitor sees it<select name="freq">${[['once', 'Once only'], ['daily', 'Once a day'], ['session', 'Once per visit'], ['every', 'Every page view']].map(([k, v]) => `<option value="${k}"${p.freq === k ? ' selected' : ''}>${v}</option>`).join('')}</select></label><label data-for="center signup corner">Appears after (seconds)<input name="delay" type="number" min="0" max="60" value="${p.delay ?? 4}"></label></div>
+   <label data-for="signup">When it appears<select name="trigger"><option value="delay"${p.trigger !== 'exit' ? ' selected' : ''}>After the seconds above</option><option value="exit"${p.trigger === 'exit' ? ' selected' : ''}>When they are about to leave (after browsing for the seconds above)</option></select><span class="hint">On a computer: when the mouse heads for the close button or address bar. On a phone: when they swipe quickly back up the page. People who have already joined never see it.</span></label>
    <label class="chk"><input type="checkbox" name="on" ${p.on ? 'checked' : ''}> Turned on</label>
   </div><div class="df">${isNew ? '<span></span>' : '<button type="button" class="btn danger" id="popDel">Delete</button>'}<button class="btn" value="save">Save</button></div></form>`;
   const f = d.querySelector('#popf'), v = k => f.elements[k] ? f.elements[k].value : '';
@@ -460,7 +565,7 @@ function editPopup(i) {
     const t = v('type'); d.querySelectorAll('[data-for]').forEach(x => x.hidden = !x.dataset.for.split(' ').includes(t));
     const th = 't-' + v('theme'), code = v('code').toUpperCase(), im = imgSrc();
     $('#pv').innerHTML = t === 'bar' ? `<div class="barp ${th}"><b>${esc(v('title') || 'Your announcement')}</b> ${esc(v('text'))} ${v('countTo') ? '<b>02d 10:24:33</b>' : ''} ${code ? `<span class="pcode">${esc(code)}</span>` : ''} ${v('btn') ? `<u>${esc(v('btn'))} ›</u>` : ''}</div>`
-      : `<div class="card-p ${th}${im && t !== 'corner' ? ' img' : ''}" style="${t === 'corner' ? 'max-width:330px' : ''}">${im ? `<div class="pi" style="background-image:url('${im}')"></div>` : ''}<div class="pb">${v('kicker') ? `<small style="letter-spacing:.2em;font-weight:700;opacity:.7">${esc(v('kicker'))}</small>` : ''}<h4>${esc(v('title') || 'Your title')}</h4>${v('text') ? `<p>${esc(v('text'))}</p>` : ''}${t === 'signup' ? '<div style="background:#fff;color:#888;border-radius:8px;padding:8px 10px;font-size:13px">Email or phone number</div>' : ''}${code && t !== 'signup' ? `<span class="pcode">${esc(code)}</span>` : ''}${v('btn') ? `<span class="pbtn">${esc(v('btn'))}</span>` : ''}</div></div>`;
+      : `<div class="card-p ${th}${im && t !== 'corner' ? ' img' : ''}" style="${t === 'corner' ? 'max-width:330px' : ''}">${im ? `<div class="pi" style="background-image:url('${im}')"></div>` : ''}<div class="pb">${v('kicker') ? `<small style="letter-spacing:.2em;font-weight:700;opacity:.7">${esc(v('kicker'))}</small>` : ''}<h4>${esc(v('title') || 'Your title')}</h4>${v('text') ? `<p>${esc(v('text'))}</p>` : ''}${t === 'signup' ? '<div style="background:#fff;color:#888;border-radius:8px;padding:8px 10px;font-size:13px">Your email</div>' : ''}${code && t !== 'signup' ? `<span class="pcode">${esc(code)}</span>` : ''}${v('btn') ? `<span class="pbtn">${esc(v('btn'))}</span>` : ''}</div></div>`;
   };
   f.oninput = f.onchange = sync; sync();
   d.querySelector('#popImg') && (d.querySelector('#popImg').onclick = async () => { const [fl] = await pickFiles(false); if (!fl) return; busy('Preparing picture…'); try { newImg = await fit(fl, 1200, 1200); sync(); } catch (e) { toast(e.message); } finally { busy(); } });
@@ -475,7 +580,7 @@ function editPopup(i) {
     if (!v('from') || !v('until') || Date.parse(fromLagosInput(v('until'))) <= Date.parse(fromLagosInput(v('from')))) return toast('The end must be after the start.');
     const link = v('link').trim();
     if (link && !/^(https:\/\/|\/|[a-z0-9-]+\.html|#)/i.test(link)) return toast('The button link must start with https:// or be a page like shop.html.');
-    Object.assign(p, { type: v('type'), theme: v('theme'), kicker: v('kicker').trim(), title: v('title').trim(), text: v('text').trim(), btn: v('btn').trim(), link, code: v('code').trim().toUpperCase(), countTo: v('countTo') ? fromLagosInput(v('countTo')) : '', ask: v('ask'), thanks: v('thanks').trim(), from: fromLagosInput(v('from')), until: fromLagosInput(v('until')), pages: pages.includes('all') ? ['all'] : pages, freq: v('freq'), delay: Math.max(0, Math.min(60, +v('delay') || 0)), on: f.elements.on.checked ? 1 : 0 });
+    Object.assign(p, { type: v('type'), theme: v('theme'), kicker: v('kicker').trim(), title: v('title').trim(), text: v('text').trim(), btn: v('btn').trim(), link, code: v('code').trim().toUpperCase(), countTo: v('countTo') ? fromLagosInput(v('countTo')) : '', ask: v('ask'), thanks: v('thanks').trim(), from: fromLagosInput(v('from')), until: fromLagosInput(v('until')), pages: pages.includes('all') ? ['all'] : pages, freq: v('freq'), delay: Math.max(0, Math.min(60, +v('delay') || 0)), trigger: v('type') === 'signup' ? v('trigger') : undefined, on: f.elements.on.checked ? 1 : 0 });
     if (newImg) { p.img = `img/pop/${p.id}.jpg`; files.set(p.img, newImg); dels.delete(p.img); }
     if (isNew) L.unshift(p); else L[i] = p;
     d.close(); rPopups(); refreshPending(); toast('Saved. Press Publish to put it on the website.');
@@ -551,7 +656,7 @@ async function rActivity() {
 async function rSettings() {
   const pushOK = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   let sub = null; if (pushOK) { try { const reg = await navigator.serviceWorker.ready; sub = await reg.pushManager.getSubscription(); } catch { } }
-  const KINDS = [['order', 'New orders', 'orders'], ['enquiry', 'New enquiries', 'enquiries'], ['subscriber', 'New subscribers', 'subscribers'], ['stock', 'Low stock', 'stock'], ['status', 'Order status changes', 'orders'], ['publish', 'Website updates (publishes)', null], ['staff', 'Staff changes', 'owner']];
+  const KINDS = [['order', 'New orders', 'orders'], ['enquiry', 'New enquiries', 'enquiries'], ['subscriber', 'New family members', 'subscribers'], ['campaign', 'Newsletters: reminders, sent, skipped', 'campaigns'], ['stock', 'Low stock', 'stock'], ['status', 'Order status changes', 'orders'], ['publish', 'Website updates (publishes)', null], ['staff', 'Staff changes', 'owner']];
   const vis = KINDS.filter(k => k[2] === null || (k[2] === 'owner' ? ME.role === 'owner' : can(k[2]) || (k[2] === 'stock' && can('products'))));
   const st = S && can('store') ? S.data.settings : null;
   $('#main').innerHTML = `
