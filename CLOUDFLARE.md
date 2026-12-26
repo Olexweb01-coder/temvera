@@ -72,6 +72,21 @@ and at each step you switch on (Settings > Emails to customers): confirmed, paid
 4. Retry the latest deployment. In the admin: Settings > Emails to customers > Send sample.
 Replies from customers go to the store email set in Settings (info@temvera.shop).
 
+## 2e. The email family and newsletters (Resend, free up to 1,000 members)
+People join from the "Before you go" popup, the box at the bottom of every page, the home page letter
+and checkout. They get a welcome email straight away. Newsletters are planned in the Store Manager
+(Customers > Newsletters). Resend holds each one and sends it at its time, so nothing runs every day.
+1. Make a long random key (for example, a password manager's 40-character password). Don't paste it into any chat.
+2. temvera > Settings > Variables and Secrets: Secret `CRON_SECRET` = that key. Retry the latest deployment.
+3. GitHub > Olexweb01-coder/temvera > Settings > Secrets and variables > Actions > New repository secret:
+   name `CRON_SECRET`, the same key. Every Monday at 7am Lagos, GitHub runs "Weekly emails": it hands
+   Resend the emails due in the coming week and sends you one alert listing them.
+   To try it now: GitHub > Actions > Weekly emails > Run workflow.
+4. So that newsletter unsubscribes reach your list: Resend > Webhooks > Add endpoint
+   `https://temvera.shop/api/resend-webhook`, events `contact.updated` and `contact.deleted`.
+   Copy its signing secret (starts with `whsec_`) into Cloudflare as Secret `RESEND_WEBHOOK_SECRET`. Retry the deployment.
+Optional: Text `NEWS_FROM` = `TEMVÉRA <hello@temvera.shop>` to send newsletters from a different address than orders.
+
 ## Staff logins
 The owner signs in with the email box empty and the ADMIN_PASSWORD. In the admin, Staff > Add staff
 creates up to 5 logins with chosen access and a temporary password (shown once).
