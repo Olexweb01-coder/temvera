@@ -404,6 +404,8 @@ function editCamp(c0) {
   d.showModal();
 }
 
+// ---------- products ----------
+let q = '', roomF = '', lowF = false;
 const roomName = id => (S.data.rooms.find(r => r[0] === id) || [, id])[1];
 async function rProducts() {
   await needStore(); if (qp('low')) lowF = true;
